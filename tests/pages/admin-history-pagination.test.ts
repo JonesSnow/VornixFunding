@@ -10,6 +10,7 @@ import { createRequire } from 'node:module';
 // intercepted; no application server, credentials, or database is used.
 const require = createRequire(import.meta.url);
 const project = resolve(import.meta.dirname, '../..').replaceAll('\\', '/');
+const fsProject = project.startsWith('/') ? project : `/${project}`;
 let directory: string;
 let server: ViteDevServer;
 let browser: Browser;
@@ -21,9 +22,9 @@ beforeAll(async () => {
     import React from 'react';
     import { createRoot } from 'react-dom/client';
     const screens = {
-      support: async () => (await import('/@fs/${project}/src/app/admin/(routes)/support/page.tsx')).default,
-      payments: async () => (await import('/@fs/${project}/src/app/admin/(routes)/payments/page.tsx')).default,
-      discounts: async () => (await import('/@fs/${project}/src/components/admin/DiscountCodeManager.tsx')).DiscountCodeManager,
+      support: async () => (await import('/@fs${fsProject}/src/app/admin/(routes)/support/page.tsx')).default,
+      payments: async () => (await import('/@fs${fsProject}/src/app/admin/(routes)/payments/page.tsx')).default,
+      discounts: async () => (await import('/@fs${fsProject}/src/components/admin/DiscountCodeManager.tsx')).DiscountCodeManager,
     };
     const Screen = await screens[location.search.slice(1)]();
     createRoot(document.getElementById('root')).render(React.createElement(Screen));
@@ -76,7 +77,7 @@ describe('admin history controls', { timeout: 20_000 }, () => {
       await page.route(`**/api/admin/${screen}*`, (route) => fulfill(route, { [key]: [screen === 'support' ? ticket('legacy') : payment('legacy')] }));
       await page.goto(`${origin}?${screen}`, { waitUntil: 'domcontentloaded' });
       await browserExpect(page.getByText(screen === 'support' ? 'Request legacy' : 'Programme legacy', { exact: screen === 'support' })).toBeVisible({ timeout: initialRenderTimeout });
-      expect(loadedScreens).toEqual([`/@fs/${project}/src/app/admin/(routes)/${screen}/page.tsx`]);
+      expect(loadedScreens).toEqual([`/@fs${fsProject}/src/app/admin/(routes)/${screen}/page.tsx`]);
       await browserExpect(page.getByRole('button', { name: /Load older/ })).toHaveCount(0);
       await browserExpect(page.getByRole('alert')).toHaveCount(0);
     } finally { await page.close(); }
