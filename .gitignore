@@ -3,6 +3,7 @@ node_modules/
 .pnpm-store/
 
 # Build outputs
+next-env.d.ts
 .next/
 .next-dev/
 .next-e2e/
