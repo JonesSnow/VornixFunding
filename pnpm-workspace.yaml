@@ -1,0 +1,16 @@
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
+  unrs-resolver: true
+overrides:
+  cross-spawn: 7.1.1
+  deepmerge-ts: ^8.0.0
+  effect: 3.22.1
+  'minimatch@>=7.0.0 <11.0.1': ^11.0.10
+  postcss: ^8.5.23
+peerDependencyRules:
+  # VORNIX uses NextAuth Credentials only; its optional email-provider peer is not used.
+  allowedVersions:
+    'next-auth>nodemailer': '10'

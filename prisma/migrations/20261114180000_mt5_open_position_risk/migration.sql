@@ -1,0 +1,4 @@
+ALTER TABLE "MT5Position"
+ADD COLUMN "riskToStopLoss" DECIMAL(18,2);
+
+ALTER TYPE "ViolationType" ADD VALUE 'POSITION_RISK';

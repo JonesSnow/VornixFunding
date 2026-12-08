@@ -1,0 +1,1 @@
+ALTER TABLE "DiscountCode" ADD COLUMN "showPublicly" BOOLEAN NOT NULL DEFAULT false;

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VORNIX — Grow with the community</title>
+  <style>
+    :root { --paper:#f7f3ec; --orange:#ff6844; --muted:#c9c4bc; }
+    * { box-sizing:border-box; }
+    html,body { width:1080px; height:1920px; margin:0; overflow:hidden; background:#080a0c; color:var(--paper); font-family:Arial,Helvetica,sans-serif; }
+    .reel { position:relative; isolation:isolate; width:1080px; height:1920px; overflow:hidden; }
+    .world { position:absolute; inset:0; background:url('./account-launch-3d-bg.png') center center / cover no-repeat; }
+    .world::after { content:''; position:absolute; inset:0; background:linear-gradient(0deg,rgba(5,6,7,.98) 0%,rgba(5,6,7,.36) 28%,rgba(5,6,7,.17) 62%,rgba(5,6,7,.70) 100%),linear-gradient(90deg,rgba(5,6,7,.45),transparent 70%); }
+    .orange-haze { position:absolute; z-index:1; left:-140px; right:-140px; top:960px; height:460px; background:radial-gradient(ellipse at 50% 68%,rgba(255,104,68,.18),transparent 62%); animation:glow 4s ease-in-out infinite alternate; }
+    @keyframes glow { from { opacity:.45; } to { opacity:1; } }
+    .top { position:absolute; z-index:5; top:105px; left:76px; right:76px; display:flex; justify-content:space-between; align-items:center; }
+    .logo { width:306px; height:auto; }
+    .edition { color:var(--muted); font-size:20px; font-weight:700; letter-spacing:3px; }
+    .top-rule { position:absolute; z-index:5; top:194px; left:76px; right:76px; height:1px; background:rgba(247,243,236,.48); }
+    .scene { position:absolute; z-index:4; top:315px; left:80px; right:86px; opacity:0; animation:15s linear both; }
+    .scene-1 { animation-name:s1; } .scene-2 { animation-name:s2; } .scene-3 { animation-name:s3; }
+    .scene-4 { animation-name:s4; } .scene-5 { animation-name:s5; } .scene-6 { animation-name:s6; }
+    @keyframes s1 { 0%,13% { opacity:1;transform:translateY(0); } 16.7%,100% { opacity:0;transform:translateY(-20px); } }
+    @keyframes s2 { 0%,13% { opacity:0;transform:translateY(20px); } 17%,30% { opacity:1;transform:translateY(0); } 33.4%,100% { opacity:0;transform:translateY(-20px); } }
+    @keyframes s3 { 0%,30% { opacity:0;transform:translateY(20px); } 33.6%,46.5% { opacity:1;transform:translateY(0); } 50%,100% { opacity:0;transform:translateY(-20px); } }
+    @keyframes s4 { 0%,46.5% { opacity:0;transform:translateY(20px); } 50.2%,63% { opacity:1;transform:translateY(0); } 66.7%,100% { opacity:0;transform:translateY(-20px); } }
+    @keyframes s5 { 0%,63% { opacity:0;transform:translateY(20px); } 67%,80% { opacity:1;transform:translateY(0); } 83.4%,100% { opacity:0;transform:translateY(-20px); } }
+    @keyframes s6 { 0%,80% { opacity:0;transform:translateY(20px); } 83.6%,100% { opacity:1;transform:translateY(0); } }
+    .eyebrow { color:var(--orange); font-size:23px; font-weight:800; letter-spacing:5px; text-transform:uppercase; }
+    h1 { margin:30px 0 0; max-width:870px; font-size:102px; line-height:.98; letter-spacing:-5px; font-weight:900; text-transform:uppercase; text-wrap:balance; }
+    h1 em { color:var(--orange); font-style:normal; }
+    .sub { margin:36px 0 0; max-width:750px; color:var(--paper); font-size:34px; line-height:1.32; font-weight:500; text-wrap:balance; }
+    .scene-4 h1,.scene-5 h1 { font-size:95px; }
+    .scene-6 h1 { font-size:114px; }
+    .milestone { position:absolute; z-index:3; left:72px; right:72px; top:1130px; display:flex; align-items:center; justify-content:space-between; }
+    .milestone span { width:132px; height:132px; display:grid; place-items:center; border:1px solid rgba(247,243,236,.32); background:rgba(6,8,10,.55); color:var(--paper); font-size:49px; font-weight:900; letter-spacing:-3px; }
+    .milestone span:last-child { border-color:var(--orange); color:var(--orange); box-shadow:0 0 32px rgba(255,104,68,.17); }
+    .milestone i { flex:1; height:1px; background:rgba(255,104,68,.55); }
+    .milestone-label { position:absolute; z-index:3; top:1300px; left:76px; color:var(--muted); font-size:19px; font-weight:700; letter-spacing:3px; text-transform:uppercase; }
+    .footer { position:absolute; z-index:5; left:76px; right:76px; bottom:198px; }
+    .footer-rule { height:1px; background:rgba(247,243,236,.5); margin-bottom:28px; }
+    .footer-main { display:flex; justify-content:space-between; align-items:baseline; gap:20px; }
+    .footer-main strong { font-size:35px; letter-spacing:1px; }
+    .footer-main span { color:var(--orange); font-size:22px; font-weight:800; letter-spacing:2px; text-transform:uppercase; }
+    .fine { margin-top:22px; color:rgba(247,243,236,.74); font-size:17px; letter-spacing:1px; }
+    .progress { position:absolute; z-index:5; left:76px; right:76px; bottom:163px; height:4px; background:rgba(247,243,236,.28); }
+    .progress::after { content:''; display:block; height:4px; width:0; background:var(--orange); animation:fill 15s linear forwards; }
+    @keyframes fill { to { width:100%; } }
+  </style>
+</head>
+<body>
+  <main class="reel">
+    <div class="world"></div><div class="orange-haze"></div>
+    <header class="top"><img class="logo" src="../../public/brand/vornix-logo.svg" alt="VORNIX"><span class="edition">COMMUNITY / COMING SOON</span></header>
+    <div class="top-rule"></div>
+    <section class="scene scene-1"><div class="eyebrow">Grow together</div><h1>Bring traders<br><em>in.</em></h1><p class="sub">Your network can move the community forward.</p></section>
+    <section class="scene scene-2"><div class="eyebrow">Website referrals</div><h1>Share your<br><em>link.</em></h1><p class="sub">When VORNIX opens publicly, verified signups count. No purchase needed.</p></section>
+    <section class="scene scene-3"><div class="eyebrow">Telegram community</div><h1>Invite real<br><em>members.</em></h1><p class="sub">Your unique link tracks bot-verified joins.</p></section>
+    <section class="scene scene-4"><div class="eyebrow">One milestone · two routes</div><h1>10 verified<br><em>people.</em></h1><p class="sub">Website signups or active community joins.</p></section>
+    <section class="scene scene-5"><div class="eyebrow">Referral reward</div><h1>5K account<br><em>eligibility.</em></h1><p class="sub">The milestone starts review. An account is granted after approval and checks.</p></section>
+    <section class="scene scene-6"><div class="eyebrow">The next move</div><h1>Build with<br><em>VORNIX.</em></h1><p class="sub">Follow @vornixfunding for public launch details.</p></section>
+    <div class="milestone" aria-hidden="true"><span>01</span><i></i><span>02</span><i></i><span>05</span><i></i><span>10</span></div>
+    <div class="milestone-label">Verified referrals&nbsp; / &nbsp;A clear path to your milestone</div>
+    <footer class="footer"><div class="footer-rule"></div><div class="footer-main"><strong>VORNIX</strong><span>Follow for launch ↗</span></div><div class="fine">Eligibility and programme terms apply · Trading involves risk</div></footer>
+    <div class="progress"></div>
+  </main>
+</body>
+</html>

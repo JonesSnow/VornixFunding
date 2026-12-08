@@ -1,0 +1,184 @@
+{
+  "version": "2026-11-14",
+  "currency": "USD",
+  "commonTerms": {
+    "dailyLossCalculation": {
+      "formula": "(startOfDayBalance - currentEquity) / startOfDayBalance * 100",
+      "includesFloatingLosses": true,
+      "includesClosedLosses": true,
+      "includesCommissions": true,
+      "includesSwaps": true,
+      "resetTime": "00:00",
+      "resetTimezone": "UTC"
+    },
+    "overallLossType": "STATIC",
+    "overallLossRisesWithProfit": false,
+    "maximumEvaluationDays": null,
+    "inactivityWarningAfterCalendarDays": 30,
+    "qualifyingTradingDay": "At least one trade is opened or closed during the UTC calendar day.",
+    "tradingPermissions": {
+      "newsTrading": true,
+      "overnightHolding": true,
+      "weekendHolding": true,
+      "expertAdvisors": true,
+      "copyTrading": "Only between the trader's own verified accounts.",
+      "allowedStrategies": ["Scalping", "Day trading", "Swing trading", "News trading", "Overnight holding", "Weekend holding", "Same-account hedging", "Grid trading", "Martingale"],
+      "prohibitedActivities": [
+        "Latency arbitrage",
+        "Price-feed manipulation",
+        "Exploiting stale prices or platform execution errors",
+        "Unauthorized high-frequency exploitation",
+        "Tick manipulation",
+        "Coordinated cross-account hedging",
+        "Account sharing or unauthorized third-party account management",
+        "Identity fraud",
+        "Manipulation of order execution",
+        "Circumvention of account restrictions",
+        "Exploiting technical failures to obtain artificial profits"
+      ],
+      "breachRequiresEvidenceOfActualProhibitedActivity": true,
+      "noUndisclosedNewsBlackout": true,
+      "noAutomaticFridayClosure": true
+    },
+    "monitoring": {
+      "required": true,
+      "missingDataIsNotABreach": true
+    },
+    "evaluationReset": {
+      "policyVersion": "2026-11-17",
+      "eligibleAfterFailure": true,
+      "discountPercentRange": [20, 80],
+      "offerValidCalendarDays": 14,
+      "oneOfferPerFailedEvaluation": true,
+      "allocatesNewAccount": true,
+      "preservesPriorHistory": true
+    },
+    "positionsWithoutStopLoss": "Not automatically prohibited; still subject to risk exposure and drawdown limits.",
+    "riskCalculationInputs": ["Stop-loss distance", "Position size", "Contract specification", "Account currency", "Instrument conversion rates"],
+    "marginUtilizationIsNotTradeRisk": true,
+    "paymentPolicy": {
+      "version": "2026-11-17",
+      "programmeFeesFinalAfterPayment": true,
+      "selfServiceRefundRequests": false,
+      "paymentErrorSupport": true,
+      "applicableRightsPreserved": true
+    },
+    "kycRequiredBeforeFirstPayout": true,
+    "payoutEligibility": {
+      "requiresActiveAccount": true,
+      "noUnresolvedHardBreach": true,
+      "tradingDataReconciled": true,
+      "verifiedPayoutDetails": true,
+      "rewardCalculationAuditable": true
+    },
+    "discounts": "Administrator-issued codes and eligible failed-evaluation return offers may apply before payment; discounts cannot be stacked."
+  },
+  "programs": [
+    {
+      "category": "BEGINNER",
+      "name": "Beginner",
+      "description": "A three-stage simulated demo evaluation with steady targets across each stage.",
+      "accounts": [
+        { "size": "K5", "fee": 7 },
+        { "size": "K10", "fee": 12 },
+        { "size": "K25", "fee": 25 },
+        { "size": "K50", "fee": 45 },
+        { "size": "K60", "fee": 55 }
+      ],
+      "stageTargets": [5, 4, 3],
+      "dailyLoss": 5,
+      "overallLoss": 10,
+      "rewardShare": 80,
+      "minimumTradingDaysPerStage": 3,
+      "risk": { "maximumRiskPerTradePercent": 2, "maximumCombinedOpenRiskPercent": 4 },
+      "leverage": { "forex": 100, "metals": 50, "indices": 20, "energies": 20, "crypto": 2 },
+      "payout": {
+        "firstPayoutAfterCalendarDays": 14,
+        "intervalCalendarDays": 14,
+        "minimumAmount": 50,
+        "kycRequiredBeforeFirstPayout": true
+      },
+      "evaluationResetEnabled": true
+    },
+    {
+      "category": "PRO",
+      "name": "Pro",
+      "description": "A two-stage simulated demo evaluation with a separate target for each checkpoint.",
+      "accounts": [
+        { "size": "K10", "fee": 19 },
+        { "size": "K25", "fee": 39 },
+        { "size": "K50", "fee": 69 },
+        { "size": "K60", "fee": 79 }
+      ],
+      "stageTargets": [8, 5],
+      "dailyLoss": 5,
+      "overallLoss": 10,
+      "rewardShare": 80,
+      "minimumTradingDaysPerStage": 3,
+      "risk": { "maximumRiskPerTradePercent": 2, "maximumCombinedOpenRiskPercent": 4 },
+      "leverage": { "forex": 100, "metals": 50, "indices": 20, "energies": 20, "crypto": 2 },
+      "payout": {
+        "firstPayoutAfterCalendarDays": 14,
+        "intervalCalendarDays": 14,
+        "minimumAmount": 50,
+        "kycRequiredBeforeFirstPayout": true
+      },
+      "evaluationResetEnabled": true
+    },
+    {
+      "category": "EXPERT",
+      "name": "Expert",
+      "description": "A single-stage simulated demo evaluation with a ten percent target.",
+      "accounts": [
+        { "size": "K10", "fee": 29 },
+        { "size": "K25", "fee": 59 },
+        { "size": "K50", "fee": 99 },
+        { "size": "K100", "fee": 179 }
+      ],
+      "stageTargets": [10],
+      "dailyLoss": 5,
+      "overallLoss": 10,
+      "rewardShare": 80,
+      "minimumTradingDaysPerStage": 5,
+      "risk": { "maximumRiskPerTradePercent": 2, "maximumCombinedOpenRiskPercent": 4 },
+      "leverage": { "forex": 100, "metals": 50, "indices": 20, "energies": 20, "crypto": 2 },
+      "payout": {
+        "firstPayoutAfterCalendarDays": 14,
+        "intervalCalendarDays": 14,
+        "minimumAmount": 50,
+        "kycRequiredBeforeFirstPayout": true
+      },
+      "evaluationResetEnabled": true
+    },
+    {
+      "category": "DIRECT_FUNDED",
+      "name": "Direct-Funded",
+      "description": "A simulated demo program without an evaluation stage or profit target.",
+      "accounts": [
+        { "size": "K10", "fee": 99 },
+        { "size": "K25", "fee": 199 },
+        { "size": "K50", "fee": 349 },
+        { "size": "K100", "fee": 599 }
+      ],
+      "stageTargets": [],
+      "dailyLoss": 4,
+      "overallLoss": 6,
+      "rewardShare": 70,
+      "minimumTradingDaysPerStage": null,
+      "risk": { "maximumRiskPerTradePercent": 1, "maximumCombinedOpenRiskPercent": 2 },
+      "leverage": { "forex": 50, "metals": 25, "indices": 10, "energies": 10, "crypto": 2 },
+      "payout": {
+        "firstPayoutAfterCalendarDays": 14,
+        "minimumTradingDaysBeforeFirstPayout": 10,
+        "bestDayConsistencyLimitPercent": 30,
+        "bestDayConsistencyFormula": "largestProfitableDay / totalNetProfit * 100",
+        "exceedingConsistencyDoesNotTerminateAccount": true,
+        "additionalQualifyingProfitCanRestoreEligibility": true,
+        "intervalCalendarDays": 14,
+        "minimumAmount": 50,
+        "kycRequiredBeforeFirstPayout": true
+      },
+      "evaluationResetEnabled": false
+    }
+  ]
+}

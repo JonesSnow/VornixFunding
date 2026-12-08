@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#0E1012"/><path d="M66 58h1068M66 572h1068" stroke="#34383B"/><g transform="translate(66 85) scale(1.2)"><g transform="translate(0 5)">
+    <path fill="#F4F2ED" d="M4 25h24l31 64 14-24 16 12-30 43z"/>
+    <path fill="#FF6945" d="M69 113h24L149 12h-25z"/>
+    <path fill="#F4F2ED" d="m115 77 34 36h-24l-22-24z"/>
+    <g stroke="#F4F2ED" stroke-width="1.8" stroke-linecap="square"><path d="M57 49v35M76 30v48M94 28v39M112 15v45"/></g>
+    <path fill="#F05B4D" d="M51 57h12v20H51zM88 41h12v17H88zM106 25h12v25h-12z"/>
+    <path fill="#419D92" d="M70 39h12v29H70z"/>
+  </g>
+  <g fill="#F4F2ED">
+    <path d="M172 35h18l26 55 26-55h18l-35 74h-18z"/>
+    <path fill-rule="evenodd" d="M273 35h51l12 12v50l-12 12h-51l-12-12V47zm9 18v38h33V53z"/>
+    <path fill-rule="evenodd" d="M347 35h56l12 12v21l-10 11h-10l23 30h-22l-22-29h-9v29h-18zm18 18v12h31V53z"/>
+    <path d="M427 109V35h17l41 47V35h18v74h-17l-41-47v47z"/>
+    <path d="M515 35h18v74h-18z"/>
+  </g>
+  <path fill="#FF6945" d="M544 35h21l25 27 25-27h21l-35 37 35 37h-21l-25-27-25 27h-21l35-37z"/></g><text x="66" y="382" fill="#F4F2ED" font-family="Arial,Helvetica,sans-serif" font-size="69" font-weight="700" letter-spacing="-2">Make trading your profession.</text><text x="68" y="448" fill="#B7B8B6" font-family="Arial,Helvetica,sans-serif" font-size="27">Skill. Discipline. Consistency.</text><path d="M68 517h124" stroke="#FF6945" stroke-width="7"/></svg>

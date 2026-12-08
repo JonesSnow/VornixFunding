@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VORNIX — Make trading your profession</title>
+  <style>
+    :root { --paper: #f7f3ec; --orange: #ff6844; --muted: #c1bdb7; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #090b0d; color: var(--paper); font-family: Arial, Helvetica, sans-serif; }
+    .reel { position: relative; width: 1080px; height: 1920px; isolation: isolate; overflow: hidden; }
+    .world { position: absolute; inset: 0; background: url('./prop-firm-launch-bg.png') center center / cover no-repeat; }
+    .world::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,6,7,.87) 0%, rgba(5,6,7,.74) 43%, rgba(5,6,7,.18) 84%), linear-gradient(0deg, rgba(5,6,7,.94) 0%, transparent 30%, transparent 70%, rgba(5,6,7,.5) 100%); }
+    .candle { position: absolute; z-index: 1; width: 1550px; height: auto; left: -720px; top: 915px; filter: drop-shadow(0 0 22px rgba(255,87,48,.22)); }
+    .candle-one { clip-path: inset(0 29% 0 63%); animation: drift-one 4.6s ease-in-out infinite; }
+    .candle-two { clip-path: inset(0 19% 0 71%); animation: drift-two 5.2s ease-in-out infinite; }
+    .candle-three { clip-path: inset(0 7% 0 82%); animation: drift-three 4.1s ease-in-out infinite; }
+    @keyframes drift-one { 0%,100% { transform: translateY(8px); } 50% { transform: translateY(-17px); } }
+    @keyframes drift-two { 0%,100% { transform: translateY(-10px); } 50% { transform: translateY(11px); } }
+    @keyframes drift-three { 0%,100% { transform: translateY(4px); } 50% { transform: translateY(-24px); } }
+    .top { position: absolute; z-index: 5; top: 105px; left: 76px; right: 76px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { width: 306px; height: auto; }
+    .top-label { color: var(--muted); font-size: 20px; font-weight: 700; letter-spacing: 3px; }
+    .top-rule { position: absolute; z-index: 5; top: 194px; left: 76px; right: 76px; height: 1px; background: rgba(247,243,236,.45); }
+    .scene { position: absolute; z-index: 4; top: 307px; left: 80px; right: 88px; opacity: 0; animation: 12s linear both; }
+    .scene-1 { animation-name: scene-1; }
+    .scene-2 { animation-name: scene-2; }
+    .scene-3 { animation-name: scene-3; }
+    .scene-4 { animation-name: scene-4; }
+    .scene-5 { animation-name: scene-5; }
+    @keyframes scene-1 { 0%,16% { opacity:1; transform:translateY(0); } 20%,100% { opacity:0; transform:translateY(-22px); } }
+    @keyframes scene-2 { 0%,17% { opacity:0; transform:translateY(22px); } 21%,36% { opacity:1; transform:translateY(0); } 40%,100% { opacity:0; transform:translateY(-22px); } }
+    @keyframes scene-3 { 0%,37% { opacity:0; transform:translateY(22px); } 41%,56% { opacity:1; transform:translateY(0); } 60%,100% { opacity:0; transform:translateY(-22px); } }
+    @keyframes scene-4 { 0%,57% { opacity:0; transform:translateY(22px); } 61%,76% { opacity:1; transform:translateY(0); } 80%,100% { opacity:0; transform:translateY(-22px); } }
+    @keyframes scene-5 { 0%,77% { opacity:0; transform:translateY(22px); } 81%,100% { opacity:1; transform:translateY(0); } }
+    .kicker { color: var(--orange); font-size: 23px; font-weight: 800; letter-spacing: 5px; text-transform: uppercase; }
+    h1 { margin: 30px 0 0; max-width: 805px; font-size: 104px; line-height: .98; letter-spacing: -5px; font-weight: 900; text-transform: uppercase; text-wrap: balance; }
+    h1 em { color: var(--orange); font-style: normal; }
+    .sub { margin: 36px 0 0; max-width: 725px; color: var(--paper); font-size: 34px; line-height: 1.32; font-weight: 500; text-wrap: balance; }
+    .scene-4 h1 { font-size: 110px; }
+    .scene-5 h1 { font-size: 98px; }
+    .stage { position: absolute; z-index: 5; left: 80px; bottom: 360px; display: flex; align-items: center; gap: 20px; color: var(--paper); font-size: 19px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; }
+    .stage::before { content: ''; display: block; width: 48px; height: 2px; background: var(--orange); }
+    .bottom { position: absolute; z-index: 5; left: 76px; right: 76px; bottom: 198px; }
+    .bottom-line { height: 1px; background: rgba(247,243,236,.5); margin-bottom: 28px; }
+    .bottom-head { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; }
+    .bottom-head strong { font-size: 35px; letter-spacing: 1px; }
+    .bottom-head span { color: var(--orange); font-size: 22px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    .legal { margin-top: 22px; color: rgba(247,243,236,.72); font-size: 17px; letter-spacing: 1px; }
+    .progress { display: flex; gap: 8px; margin-top: 31px; }
+    .progress span { height: 4px; background: rgba(247,243,236,.27); flex: 1; }
+    .progress span:first-child { background: var(--orange); animation: pace 12s steps(5,end) forwards; }
+    @keyframes pace { 0% { flex: 1; } 100% { flex: 5; } }
+  </style>
+</head>
+<body>
+  <main class="reel">
+    <div class="world"></div>
+    <img class="candle candle-one" src="../../public/images/vornix-market-candles.png" alt="">
+    <img class="candle candle-two" src="../../public/images/vornix-market-candles.png" alt="">
+    <img class="candle candle-three" src="../../public/images/vornix-market-candles.png" alt="">
+    <header class="top"><img class="logo" src="../../public/brand/vornix-logo.svg" alt="VORNIX"><span class="top-label">EST. FOR TRADERS</span></header>
+    <div class="top-rule"></div>
+    <section class="scene scene-1"><div class="kicker">A different way forward</div><h1>Make trading<br>your <em>profession.</em></h1><p class="sub">Your capital should not define your potential.</p></section>
+    <section class="scene scene-2"><div class="kicker">The foundation</div><h1>Skill.<br>Discipline.<br><em>Consistency.</em></h1><p class="sub">Build a record that speaks for itself.</p></section>
+    <section class="scene scene-3"><div class="kicker">Choose your path</div><h1>Four ways<br>to <em>begin.</em></h1><p class="sub">Beginner · Pro · Expert · Direct-Funded</p></section>
+    <section class="scene scene-4"><div class="kicker">Accessible from day one</div><h1>Starting<br>at <em>$7.</em></h1><p class="sub">Find a programme that fits your ambition.</p></section>
+    <section class="scene scene-5"><div class="kicker">Your next move</div><h1>Prove what<br>you <em>can do.</em></h1><p class="sub">Follow @vornixfunding for public launch details.</p></section>
+    <div class="stage">Clear rules&nbsp; / &nbsp;Measured progress</div>
+    <footer class="bottom"><div class="bottom-line"></div><div class="bottom-head"><strong>VORNIX</strong><span>Follow for launch ↗</span></div><div class="legal">Programme terms apply · Trading involves risk</div><div class="progress"><span></span><span></span><span></span><span></span><span></span></div></footer>
+  </main>
+</body>
+</html>

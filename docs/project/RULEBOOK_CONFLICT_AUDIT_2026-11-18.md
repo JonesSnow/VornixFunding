@@ -1,0 +1,52 @@
+# Rulebook comparison — 2026-11-18
+
+**Historical comparison only.** The owner resolved all 17 topics, and the approved 2026-11-18 rulebook was published to the linked Neon development branch as 17 new versioned offers on 2026-11-18. The previous 17 offers were archived, not rewritten. Current terms and operating limits are recorded in [FINAL_RULEBOOK_2026-11-18.md](FINAL_RULEBOOK_2026-11-18.md). The comparison table below shows the questions as they stood before resolution; its “needs a decision” notes are no longer open decisions.
+
+The owner's newly pasted 1,339-line proposal is preserved verbatim at [VORNIX_MASTER_TRADING_RULEBOOK_PROPOSAL_2026-11-18.md](../specification/VORNIX_MASTER_TRADING_RULEBOOK_PROPOSAL_2026-11-18.md). It repeatedly labels values *proposed*, *unresolved*, or *awaiting approval*. The former published source was `src/lib/products/rulebook-catalogue.json`. The owner resolved all 17 conflicts on 2026-11-18; the active development source is now `src/lib/products/rulebook-catalogue-2026-11-18.json`. Historical orders and evaluations retain their original product terms.
+
+## Owner decisions for the next rulebook version
+
+| Topic | Final decision for future purchases |
+|---|---|
+| Automated and remote strategies | Ban Expert Advisors, VPS trading, grid and all copy trading for every programme. Ban martingale in Beginner and Pro; permit manual martingale within risk limits in Expert and Direct-Funded. |
+| Daily loss | UTC day opening **equity** minus original account balance × daily percentage. At $10,000 original, $12,000 opening, and 5% daily loss, fail at $11,500 equity. Beginner/Pro 5%, Expert 4%, Direct-Funded 4%. |
+| Overall loss | Beginner/Pro 10% static. Expert and Direct-Funded 8% trailing from peak equity, with the allowance fixed to 8% of original account balance. |
+| Open risk and lots | Keep 2% per trade / 4% combined for Beginner, Pro, Expert; 1% / 2% for Direct-Funded. No separate lot-size cap. |
+| Trading days | Beginner/Pro 3 completed qualifying days per stage, Expert 3 per stage, Direct-Funded 5 before first reward review. A qualifying UTC day needs at least one completed trade held 60 seconds or more. Shorter scalps are permitted but do not count. |
+| Consistency | Best profitable day must not exceed 30% of total net profit for each evaluation-stage pass and Direct-Funded reward eligibility. A delayed stage pass or reward review does not itself fail the account. |
+| Reward terms | Shares: Beginner 80%, Pro 85%, Expert 90%, Direct-Funded 80%; $50 minimum request. No live reward transfers are currently operational. |
+| Leverage | Keep current published per-market numerical schedule. Actual MT5 accounts use higher broker leverage; VORNIX presently verifies only that recorded inventory leverage matches MT5. The lower published per-market limits are **not yet enforced**. Do not describe them as enforced until a broker configuration or verified notional-exposure control makes that true. |
+| Inactivity | Fail the evaluation after 30 UTC calendar days with no qualifying trade. Specify the exact trigger and timing in the implementation and customer terms. |
+| Fees and failed attempts | Paid fees final subject to applicable rights; no paid reset. Eligible failed evaluations may receive a separately priced, optional new-purchase discount. |
+
+**Evidence limitation:** Standard MT5 snapshots/deals cannot by themselves prove that a trader used a VPS, EA, grid, martingale, or a copied strategy. Such conduct needs a documented evidence source and review path; do not issue an automatic breach solely from a pattern guess. The pasted file's contradictory manual/high-frequency wording is interpreted as allowing manual trading, including short-duration trades, while banning automated execution and manipulation.
+
+| # | Topic | Current published VORNIX rule | Newly pasted document | New document section | Decision / implementation consequence |
+|---:|---|---|---|---|---|
+| 1 | Expert Advisors / automation | EAs permitted within risk limits | EAs and automated execution blocked for all | 4.7, 30 | Needs a policy decision; MT5 deal/snapshot data alone does not prove whether a trade came from an EA. |
+| 2 | VPS | No VORNIX prohibition in current trading permissions | VPS trading blocked for all | 4.8, 30 | Needs a definition and evidence source; remote access cannot be inferred reliably from ordinary MT5 snapshots. |
+| 3 | Grid | Permitted within risk limits | Blocked for all | 4.9, 30 | Needs a policy decision and evidence criteria; repeated positions alone are insufficient proof. |
+| 4 | Martingale | Permitted within risk limits for all | Blocked for Beginner/Pro; manual-only for Expert/Direct-Funded | 4.10, 30 | Requires product-specific terms and evidence-based review if changed. |
+| 5 | Copy trading | Own verified accounts permitted; third-party copying prohibited | All copying, including own accounts, blocked | 4.12–4.13, 30 | Requires policy change and an evidence standard. |
+| 6 | Daily loss formula | `(start-of-UTC-day balance − current equity) / start-of-day balance`; daily floor is `start-of-day balance × (1 − percentage)`. | Opening **equity** minus a percentage of the **original starting balance**. | 7.2 | Materially different risk boundary. On a $10,000 original account at 5% with a $12,000 day opening, the current floor is $11,400; proposed floor is $11,500. Changing it would affect pass/fail. |
+| 7 | Daily percentages | Beginner 5%, Pro 5%, Expert **5%**, Direct-Funded **4%** | Beginner 5%, Pro 5%, Expert **4%**, Direct-Funded **3% or 4% unresolved** | 7 | Expert differs; Direct-Funded's proposal is internally unresolved. |
+| 8 | Overall loss | Static for **all**: Beginner/Pro/Expert 10%, Direct-Funded 6%. | Beginner/Pro 10% static; Expert **8% trailing**; Direct-Funded **6% or 8% trailing**. | 8 | Changes floors and failure decisions. Direct-Funded percentage is unresolved. |
+| 9 | Open-position risk | Beginner/Pro/Expert 2% per trade and 4% combined; Direct-Funded 1% and 2%. | No separate risk-per-trade control for Beginner/Pro; Expert/Direct-Funded enforced but exact values unspecified. | 6, 9 | Do not disable current limits or advertise unspecified replacements. The current agent can calculate stop-loss-based risk when MT5 provides needed data. |
+| 10 | Lot-size cap | No separate numeric VORNIX lot-size cap in the current published rulebook. | New cap for Expert/Direct-Funded, numeric thresholds absent. | 6, 10 | Cannot enforce a missing instrument-specific cap; requires approved values and contract definitions. |
+| 11 | Minimum trading days | Beginner/Pro 3 per stage; Expert **5**; Direct-Funded **10 before first eligibility review**. | Beginner/Pro 3 per stage; Expert **3**; Direct-Funded **5**. | 16 | Expert and Direct-Funded differ materially. |
+| 12 | What counts as a trading day | At least one valid trade opens **or closes** on a UTC date; multiple trades on one date count once. | At least one **completed** valid trade lasting **60 seconds or more**. | 16.1–16.4 | Current backend counts MT5 buy/sell deals by UTC date, without a duration threshold. Proposal needs paired lifecycle data and a new calculation. |
+| 13 | Best-day consistency | 30% limit for **Direct-Funded payout eligibility only**; exceeding it does not fail the account. No general evaluation-stage consistency threshold. | Enforced for **all** products and stage passing, but no threshold approved. | 6, 14, 18 | Cannot apply an unspecified percentage to evaluation pass decisions. |
+| 14 | Reward shares and minimum | Beginner/Pro/Expert **80%**, Direct-Funded **70%**; listed minimum **$50**. Payout calculation/transfer is not operational. | Beginner 80%, Pro **85%**, Expert **90%**, Direct-Funded **80%**; proposed minimum **$100**. | 23 | Different commercial terms. Keep the existing demo/no-transfer disclosure until an operational and legal review. |
+| 15 | Leverage | Published schedules: standard Forex 1:100, Metals 1:50, Indices/Energies 1:20, Crypto 1:2; Direct-Funded Forex 1:50, Metals 1:25, Indices/Energies 1:10, Crypto 1:2. | Says a numerical schedule has not been approved. | 12 | New text is stale relative to the published catalogue. Also distinguish advertised caps from actual broker account leverage. |
+| 16 | Inactivity | 30 UTC calendar days without a qualifying trade creates a **warning only**, not automatic failure. | Calls for an enforced consequence but says warning/grace/suspension/closure unresolved. | 17 | Current warning is precise; any harsher consequence needs a separate decision and implementation. |
+| 17 | Refunds / reset | Fees intended final after payment; no self-service or discretionary refund workflow. Support handles payment/delivery errors and applicable rights. Eligible failed evaluations receive a saved 20%–80% return offer for a new purchase. | Proposes full/partial admin refund workflow; reset fee and entitlement unspecified. | 26 | Do not restore retired refund actions or imply an automatic free reset. Applicable legal rights remain. |
+
+The new document also contains an internal contradiction: its permission matrix blocks “Manual and automated strategies” in an earlier selection, then allows manual trading as an interpretation (section 4). It permits “legitimate high-frequency trading” while banning all automated execution; this needs an operational definition before enforcement.
+
+## Matching parts that can be explained more fully now
+
+The documents agree on four categories and account sizes, Beginner/Pro/Expert stage counts and target percentages, Beginner/Pro loss percentages, no maximum challenge duration, news/overnight/weekend holding, scalping, same-account hedging, broker-supported instruments, prohibited fraud and manipulation, evidence-based conduct reviews, no automatic failure from monitoring outages, verified matching inventory, no double allocation, audit trails, and clear trader notification. The public detailed-rules page can expand these and the **current** published numerical rules with worked examples while the conflicting choices are resolved.
+
+## Implementation rule
+
+Any approved policy change needs a new versioned catalogue, current product records updated through an additive migration or reviewed publication path, customer-facing comparison and rule pages updated together, risk/MT5 calculation changes where relevant, and tests using exact boundary examples. Historical paid orders and evaluations must retain their original terms; no retroactive failure rule.

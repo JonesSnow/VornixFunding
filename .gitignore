@@ -1,0 +1,91 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+.next/
+.next-dev/
+.next-e2e/
+/.next-*/
+.next-audit/
+/.next-build-verification/
+/.next-verification/
+.playwright-mcp/
+out/
+dist/
+playwright-report/
+test-results/
+
+# Environment
+.env
+.env.local
+.env.development
+.env.production
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+.vercel/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+*.tsbuildinfo
+*.bak
+*.backup
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Database
+vornix.db
+
+# Tests
+coverage/
+.test-output/
+
+# Temporary
+/.backup/cleanup-*/
+/_tailwind-raw*.css
+*.codex-write.tmp
+*.tmp
+*.temp
+.neon
+/neon.ts
+.local-vornix/
+.tailwind-check.css
+/account_block.txt
+/dbout.txt
+/g3.txt
+/gen.txt
+/gen2.txt
+/out.txt
+/outgen.txt
+/t.txt
+src/lib/generated/prisma/
+agent/.venv/
+__pycache__/
+
+# Local agent configuration, worktrees, and checkpoints
+/.agents/
+/.codex/
+/.claude/
+/.impeccable/
+/checkpoints/
+*.lnk
+
+# Marketing render intermediates; retain final exports and source scripts
+/marketing/instagram/frames-candles/
+/marketing/instagram/frames-candles-sample/
+/marketing/instagram/candlestick-preview.png
+/marketing/instagram/vornix-reel-logo.png
+/marketing/instagram/*.wav
+/marketing/instagram/*.mp3
+/marketing/instagram/*-preview-*.png

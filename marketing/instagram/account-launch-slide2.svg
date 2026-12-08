@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+  <rect width="1080" height="1350" fill="#111316"/>
+  <path d="M68 67h944M68 1257h944" stroke="#CAC9C4" stroke-width="2"/>
+  <text x="70" y="129" fill="#F4F3EE" font-family="Arial,sans-serif" font-size="49" font-weight="800" letter-spacing="5">VORNIX</text>
+  <text x="72" y="182" fill="#FF704B" font-family="Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="5">PROP FIRM / PROGRAMMES</text>
+  <text x="65" y="297" fill="#F4F3EE" font-family="Arial Black,Arial,sans-serif" font-size="62" font-weight="900" letter-spacing="-2">FOUR PATHS.</text>
+  <text x="68" y="344" fill="#C6CAC9" font-family="Arial,sans-serif" font-size="26">Choose the evaluation that fits how you trade.</text>
+  <path d="M68 415h944M68 605h944M68 795h944M68 985h944M68 1175h944" stroke="#51575B" stroke-width="2"/>
+  <text x="75" y="475" fill="#FF704B" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="4">01 / THREE STAGES</text>
+  <text x="72" y="548" fill="#F4F3EE" font-family="Arial Black,Arial,sans-serif" font-size="47" font-weight="900">BEGINNER</text>
+  <text x="679" y="491" fill="#C8CCCA" font-family="Arial,sans-serif" font-size="22">$5K DEMO</text>
+  <text x="676" y="557" fill="#FF704B" font-family="Arial Black,Arial,sans-serif" font-size="58" font-weight="900">$7</text>
+  <text x="75" y="665" fill="#FF704B" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="4">02 / TWO STAGES</text>
+  <text x="72" y="738" fill="#F4F3EE" font-family="Arial Black,Arial,sans-serif" font-size="47" font-weight="900">PRO</text>
+  <text x="679" y="681" fill="#C8CCCA" font-family="Arial,sans-serif" font-size="22">$10K DEMO</text>
+  <text x="676" y="747" fill="#FF704B" font-family="Arial Black,Arial,sans-serif" font-size="58" font-weight="900">$19</text>
+  <text x="75" y="855" fill="#FF704B" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="4">03 / ONE STAGE</text>
+  <text x="72" y="928" fill="#F4F3EE" font-family="Arial Black,Arial,sans-serif" font-size="47" font-weight="900">EXPERT</text>
+  <text x="679" y="871" fill="#C8CCCA" font-family="Arial,sans-serif" font-size="22">$10K DEMO</text>
+  <text x="676" y="937" fill="#FF704B" font-family="Arial Black,Arial,sans-serif" font-size="58" font-weight="900">$29</text>
+  <text x="75" y="1045" fill="#FF704B" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="4">04 / NO EVALUATION STAGE</text>
+  <text x="72" y="1118" fill="#F4F3EE" font-family="Arial Black,Arial,sans-serif" font-size="43" font-weight="900">DIRECT-FUNDED</text>
+  <text x="679" y="1061" fill="#C8CCCA" font-family="Arial,sans-serif" font-size="22">$10K DEMO</text>
+  <text x="676" y="1127" fill="#FF704B" font-family="Arial Black,Arial,sans-serif" font-size="58" font-weight="900">$99</text>
+  <text x="72" y="1221" fill="#F4F3EE" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="2">COMING SOON</text>
+  <text x="72" y="1302" fill="#BFC3C0" font-family="Arial,sans-serif" font-size="18">Entry fees shown. Demo balances are not live trading capital. Terms apply.</text>
+</svg>

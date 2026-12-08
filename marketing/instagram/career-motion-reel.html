@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VORNIX — Skill is the starting capital</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #080a0c; color: #f7f3ec; font-family: Arial, Helvetica, sans-serif; }
+    main { position: relative; width: 1080px; height: 1920px; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse at 50% 48%, #192024 0%, #0b0e10 49%, #070809 100%); }
+    main::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg,rgba(5,6,7,.3),transparent 26%,transparent 69%,rgba(5,6,7,.83)); }
+    canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+    .noise { position: absolute; inset: 0; z-index: 2; opacity: .08; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    header { position: absolute; z-index: 4; top: 112px; left: 76px; right: 76px; display: flex; align-items: center; justify-content: space-between; padding-bottom: 25px; border-bottom: 1px solid #ffffff47; }
+    .logo { width: 278px; }
+    .edition { font-size: 17px; font-weight: 800; letter-spacing: 3px; color: #bcb8b3; }
+    .headline { position: absolute; z-index: 4; top: 287px; left: 76px; width: 930px; }
+    .eyebrow { margin-bottom: 22px; color: #ff6c4d; font-size: 21px; font-weight: 800; letter-spacing: 5px; text-transform: uppercase; }
+    .headline h1 { margin: 0; font-size: 101px; line-height: .96; letter-spacing: -5.5px; font-weight: 900; text-transform: uppercase; }
+    .headline h1 span { color: #ff6c4d; }
+    .headline p { margin: 29px 0 0; max-width: 790px; font-size: 28px; line-height: 1.34; color: #ded9d2; }
+    .ticker { position: absolute; z-index: 3; left: 76px; top: 674px; width: 928px; padding: 16px 0; border-top: 1px solid #ffffff3d; border-bottom: 1px solid #ffffff3d; display: flex; align-items: center; justify-content: space-between; font-size: 18px; font-weight: 700; letter-spacing: 2.3px; color: #c5c4c0; }
+    .ticker b { color: #69d1b2; }
+    .ticker i { display: inline-block; width: 7px; height: 7px; border-radius: 100%; background: #69d1b2; box-shadow: 0 0 16px #69d1b2; margin-right: 8px; }
+    .midline { position: absolute; z-index: 4; top: 1305px; left: 76px; width: 928px; display: flex; align-items: center; gap: 19px; color: #c6c1bb; font-size: 20px; letter-spacing: 3px; font-weight: 800; text-transform: uppercase; }
+    .midline::before { content: ''; width: 44px; height: 3px; background: #ff6c4d; }
+    .offer { position: absolute; z-index: 4; top: 1385px; left: 76px; width: 928px; display: flex; justify-content: space-between; align-items: flex-end; padding: 26px 0 28px; border-top: 1px solid #ffffff45; border-bottom: 1px solid #ffffff45; }
+    .offer small { display: block; margin-bottom: 12px; color: #aaa9a4; font-size: 18px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; }
+    .offer strong { display: block; font-size: 53px; font-weight: 900; letter-spacing: -2px; }
+    .offer strong em { color: #ff6c4d; font-style: normal; }
+    .offer .right { text-align: right; }
+    .offer .right strong { font-size: 45px; }
+    .cta { position: absolute; z-index: 5; left: 76px; right: 76px; bottom: 211px; display: flex; align-items: center; justify-content: space-between; }
+    .cta strong { font-size: 33px; letter-spacing: -.7px; }
+    .cta span { padding: 21px 25px; border: 1px solid #ff6c4d; background: #ff6c4d; color: #0b0d0f; font-size: 20px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; }
+    .fine { position: absolute; z-index: 5; left: 76px; bottom: 144px; font-size: 17px; color: #afaaa4; }
+    .progress { position: absolute; z-index: 5; left: 76px; right: 76px; bottom: 119px; height: 3px; background: #ffffff3c; }
+    .progress::after { content: ''; display: block; width: 0; height: 3px; background: #ff6c4d; animation: fill 16s linear forwards; }
+    @keyframes fill { to { width: 100%; } }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="market" width="1080" height="1920" aria-hidden="true"></canvas>
+    <div class="noise"></div>
+    <header><img class="logo" src="../../public/brand/vornix-logo.svg" alt="VORNIX"><span class="edition">BUILT FOR TRADERS / 01</span></header>
+    <section class="headline"><div class="eyebrow">Your skill deserves a stage</div><h1>Trade with<br><span>purpose.</span></h1><p>A clear evaluation path for traders who take their craft seriously.</p></section>
+    <div class="ticker"><span><i></i>MARKET IN MOTION</span><span>SKILL / DISCIPLINE / CONSISTENCY</span></div>
+    <div class="midline">Your next move starts here</div>
+    <div class="offer"><div><small>Beginner programme</small><strong>$5K <em>account</em></strong></div><div class="right"><small>Starting fee</small><strong>$7</strong></div></div>
+    <div class="cta"><strong>Build a record that speaks.</strong><span>Explore VORNIX ↗</span></div>
+    <div class="fine">Programme terms apply · Trading involves risk · Illustration, not live market data</div>
+    <div class="progress"></div>
+  </main>
+  <script>
+    const canvas = document.getElementById('market');
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    const values = [0.55,0.59,0.57,0.64,0.61,0.66,0.62,0.65,0.68,0.63,0.7,0.67,0.72,0.75,0.71,0.77,0.73,0.79,0.81,0.78,0.84,0.8,0.86,0.83,0.88,0.85,0.91,0.87,0.89,0.94,0.9,0.96,0.92,0.98,0.94,1,0.97,1.03];
+    while (values.length < 70) {
+      const i = values.length;
+      values.push(values[i - 1] + Math.sin(i * 2.7) * .024 + Math.cos(i * 1.3) * .016 + .006);
+    }
+    const candles = values.slice(1).map((close, i) => {
+      const open = values[i];
+      return { open, close, high: Math.max(open,close)+0.015+(i%4)*0.008, low: Math.min(open,close)-0.018-(i%3)*0.007 };
+    });
+    const first = performance.now();
+    function paint(now) {
+      const t = (now-first)/1000;
+      const plot = { x: 62, y: 755, w: 960, h: 515 };
+      ctx.clearRect(0,0,width,height);
+      const bloom = ctx.createRadialGradient(700,1020,80,700,1020,750);
+      bloom.addColorStop(0,'rgba(255,92,63,.10)'); bloom.addColorStop(1,'rgba(255,92,63,0)');
+      ctx.fillStyle=bloom; ctx.fillRect(0,400,width,1200);
+      ctx.lineWidth=1;
+      for(let row=0;row<9;row++) { const y=plot.y+row*64; ctx.strokeStyle='rgba(205,211,209,.12)'; ctx.beginPath();ctx.moveTo(plot.x,y);ctx.lineTo(plot.x+plot.w,y);ctx.stroke(); }
+      for(let col=0;col<13;col++) { const x=plot.x+col*80;ctx.strokeStyle='rgba(205,211,209,.07)';ctx.beginPath();ctx.moveTo(x,plot.y);ctx.lineTo(x,plot.y+plot.h);ctx.stroke(); }
+      const slide=(t*74)%61;
+      const count=Math.min(candles.length, Math.floor(t*2.4)+10);
+      const x0=plot.x+20-slide-Math.max(0,count-16)*61;
+      candles.slice(0,count).forEach((c,i)=> {
+        const x=x0+i*61;
+        if(x < plot.x-30||x>plot.x+plot.w+30)return;
+        const y=(v)=>plot.y+plot.h-(v-.49)*800;
+        const rising=c.close>=c.open;
+        const color=rising?'#69d1b2':'#ff6048';
+        ctx.shadowBlur=28;ctx.shadowColor=rising?'rgba(82,225,182,.5)':'rgba(255,80,50,.55)';
+        ctx.strokeStyle=color;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,y(c.high));ctx.lineTo(x,y(c.low));ctx.stroke();
+        const top=Math.min(y(c.open),y(c.close));const h=Math.max(17,Math.abs(y(c.open)-y(c.close)));
+        const grad=ctx.createLinearGradient(x-17,top,x+20,top+h);
+        if(rising){grad.addColorStop(0,'#9bf1d0');grad.addColorStop(.6,'#2caa88');grad.addColorStop(1,'#145b4f');}
+        else{grad.addColorStop(0,'#ff9b7b');grad.addColorStop(.55,'#f64d35');grad.addColorStop(1,'#81231e');}
+        ctx.fillStyle=grad;ctx.fillRect(x-18,top,36,h);
+        ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.strokeRect(x-18,top,36,h);
+      });
+      const scanY=plot.y+((t*130)%plot.h);
+      ctx.fillStyle='rgba(255,108,77,.08)';ctx.fillRect(plot.x,scanY,plot.w,2);
+      ctx.fillStyle='#abb8b2';ctx.font='700 17px Arial';ctx.fillText('VORNIX / MARKET STUDY',plot.x,plot.y-23);
+      ctx.fillText('01:00  /  02:00  /  03:00  /  04:00',plot.x,plot.y+plot.h+35);
+      requestAnimationFrame(paint);
+    }
+    requestAnimationFrame(paint);
+  </script>
+</body>
+</html>

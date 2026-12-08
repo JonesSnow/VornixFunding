@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VORNIX identity preview</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0e1012; color: #f4f2ed; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: auto; padding: clamp(24px,6vw,80px); }
+  h1 { margin: 0 0 32px; font-size: clamp(30px,5vw,56px); letter-spacing: -.04em; }
+  section { margin: 0 0 24px; padding: clamp(24px,5vw,48px); border: 1px solid #34383b; }
+  section.light { background: #f4f2ed; color: #0e1012; }
+  p { margin: 0 0 24px; color: #aeb4b4; font-size: 13px; text-transform: uppercase; letter-spacing: .15em; }
+  .light p { color: #52585a; }
+  img { display: block; max-width: 100%; height: auto; }
+  .logo { width: min(100%, 640px); }
+  .small { width: 180px; }
+  .marks { display: flex; align-items: center; gap: 36px; }
+  .marks img:first-child { width: 120px; }
+  .marks img:last-child { width: 40px; }
+  .light img { filter: brightness(0) saturate(100%); }
+</style>
+<main>
+  <h1>VORNIX / identity</h1>
+  <section><p>Primary lockup · dark</p><img class="logo" src="/brand/vornix-logo.svg" alt="VORNIX logo"></section>
+  <section><p>Navigation size</p><img class="small" src="/brand/vornix-logo.svg" alt="VORNIX logo at navigation size"></section>
+  <section><p>Mark · profile and favicon</p><div class="marks"><img src="/brand/vornix-mark.svg" alt="VORNIX trading mark"><img src="/brand/vornix-mark.svg" alt="VORNIX trading mark at 40 pixels"></div></section>
+  <section class="light"><p>Single color on light</p><img class="logo" src="/brand/vornix-logo.svg" alt="VORNIX logo in one color"></section>
+</main>
+</html>

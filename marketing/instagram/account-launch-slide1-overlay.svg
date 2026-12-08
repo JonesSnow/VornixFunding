@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+  <rect width="1080" height="1350" fill="#090A0C" opacity=".11"/>
+  <path d="M70 69h940M70 1268h940" stroke="#F1F0EA" stroke-width="2" opacity=".8"/>
+  <text x="72" y="136" fill="#F4F3EE" font-family="Arial,sans-serif" font-size="58" font-weight="800" letter-spacing="6">VORNIX</text>
+  <text x="75" y="189" fill="#FF704B" font-family="Arial,sans-serif" font-size="24" font-weight="800" letter-spacing="6">PROP FIRM</text>
+  <rect x="70" y="246" width="82" height="7" fill="#FF704B"/>
+  <text x="67" y="327" fill="#F4F3EE" font-family="Arial Black,Arial,sans-serif" font-size="60" font-weight="900" letter-spacing="-2">EVALUATIONS</text>
+  <text x="70" y="387" fill="#F4F3EE" font-family="Arial,sans-serif" font-size="36" font-weight="700" letter-spacing="3">STARTING AT</text>
+  <text x="60" y="580" fill="#FF704B" font-family="Arial Black,Arial,sans-serif" font-size="188" font-weight="900" letter-spacing="-10">$7</text>
+  <text x="75" y="629" fill="#F4F3EE" font-family="Arial,sans-serif" font-size="25" font-weight="700">$5K Beginner demo evaluation fee</text>
+  <rect x="70" y="1147" width="325" height="78" fill="#FF704B"/>
+  <text x="96" y="1199" fill="#101113" font-family="Arial Black,Arial,sans-serif" font-size="29" font-weight="900" letter-spacing="2">COMING SOON</text>
+  <text x="578" y="1195" fill="#F4F3EE" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="2">SWIPE TO EXPLORE →</text>
+  <text x="72" y="1309" fill="#C7C9C8" font-family="Arial,sans-serif" font-size="19" letter-spacing="1">Demo accounts only · Programme terms and availability apply.</text>
+</svg>

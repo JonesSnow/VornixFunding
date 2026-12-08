@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 120" role="img" aria-labelledby="title">
+  <title id="title">VORNIX trading mark</title>
+  <path fill="#F4F2ED" d="M4 25h24l31 64 14-24 16 12-30 43z"/>
+  <path fill="#FF6945" d="M69 113h24L149 12h-25z"/>
+  <path fill="#F4F2ED" d="m115 77 34 36h-24l-22-24z"/>
+  <g stroke="#F4F2ED" stroke-width="1.8" stroke-linecap="square"><path d="M57 49v35M76 30v48M94 28v39M112 15v45"/></g>
+  <path fill="#F05B4D" d="M51 57h12v20H51zM88 41h12v17H88zM106 25h12v25h-12z"/>
+  <path fill="#419D92" d="M70 39h12v29H70z"/>
+</svg>

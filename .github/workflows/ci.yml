@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# MT5 and the bundled PostgreSQL runner require the owner's Windows machine.
+# Keep browser and live-monitoring checks in the local release procedure.
+jobs:
+  code-checks:
+    name: Type, lint, unit and security checks
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://vornix:unused@127.0.0.1:5432/vornix_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm exec prisma generate
+      - name: Check types
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Run unit tests
+        run: pnpm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Test the MT5 agent without a terminal
+        run: pnpm test:agent
+      - name: Audit dependencies
+        run: pnpm audit --audit-level=high

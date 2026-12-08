@@ -1,0 +1,1072 @@
+/**
+ * VORNIX Database Schema
+ * Version: 0.1.0-dev
+ * Status: Local-first schema with versioned Prisma migrations
+ */
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// USER & AUTHENTICATION
+// ============================================================================
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  SUPPORT
+  RISK_ANALYST
+  VIEWER
+  CUSTOMER
+}
+
+enum EmailOtpPurpose {
+  SIGN_UP
+  SIGN_IN
+  PASSWORD_RESET
+  MT5_CREDENTIALS
+}
+
+enum EmailOutboxStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  image         String?
+  emailVerified DateTime?
+  password      String? // For credentials authentication
+  role          Role      @default(CUSTOMER)
+  referralCode  String?   @unique
+  referredById  String?
+  referredBy    User?     @relation("CustomerReferrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referredUsers User[]    @relation("CustomerReferrals")
+  telegramInvite TelegramInvite?
+  referralRewards ReferralReward[]
+  authoredAnnouncements Announcement[]
+
+  sessions Session[]
+  accounts Account[]
+
+  evaluations          Evaluation[]
+  orders               Order[]
+  rewards              Reward[]
+  auditLogs            AuditLog[]
+  notifications        Notification[]
+  supportTickets       SupportTicket[]
+  createdDiscountCodes DiscountCode[]       @relation("DiscountCodeCreator")
+  discountRedemptions  DiscountRedemption[] @relation("DiscountRedemptionCustomer")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([referredById, emailVerified])
+}
+
+model ReferralCampaign {
+  id                 String   @id @default("default")
+  signupEnabled      Boolean  @default(true)
+  telegramEnabled    Boolean  @default(false)
+  telegramTarget     Int      @default(10)
+  telegramChatId     String?
+  telegramUpdateOffset Int     @default(0)
+  rewardProductId    String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model TelegramInvite {
+  id         String   @id @default(cuid())
+  ownerId    String   @unique
+  inviteLink String   @unique
+  createdAt  DateTime @default(now())
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  joins      TelegramJoin[]
+}
+
+model TelegramJoin {
+  id             String   @id @default(cuid())
+  inviteId       String
+  telegramUserId String   @unique
+  active         Boolean  @default(true)
+  joinedAt       DateTime @default(now())
+  lastVerifiedAt DateTime?
+  invite         TelegramInvite @relation(fields: [inviteId], references: [id], onDelete: Cascade)
+
+  @@index([inviteId, active])
+}
+
+model ReferralReward {
+  id             String   @id @default(cuid())
+  ownerId        String
+  milestone      Int
+  status         String   @default("ELIGIBLE")
+  grantedOrderId String?  @unique
+  earnedAt       DateTime @default(now())
+  grantedAt      DateTime?
+  owner          User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, milestone])
+}
+
+model Announcement {
+  id          String   @id @default(cuid())
+  title       String
+  body        String   @db.Text
+  ctaLabel    String?
+  ctaHref     String?
+  audience    String   @default("ALL")
+  isPublished Boolean  @default(false)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  priority    Int      @default(0)
+  authorId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([isPublished, startsAt, endsAt, priority])
+}
+
+model Session {
+  id          String   @id @default(cuid())
+  expiresAt   DateTime
+  accessToken String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  ip_address        String?
+  user_agent        String?
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evaluations Evaluation[] @relation("AccountEvaluations")
+
+  @@unique([provider, providerAccountId])
+}
+
+// ============================================================================
+// PRODUCTS & EVALUATIONS
+// ============================================================================
+
+enum ProductCategory {
+  BEGINNER
+  PRO
+  EXPERT
+  DIRECT_FUNDED
+}
+
+enum EvaluationStage {
+  ONE
+  TWO
+  THREE
+  FOUR
+}
+
+enum AccountSize {
+  K1
+  K5
+  K10
+  K25
+  K50
+  K60
+  K100
+  K250
+  K500
+  K1M
+}
+
+model Product {
+  id            String          @id @default(cuid())
+  name          String
+  category      ProductCategory
+  tier          String // beginner, pro, expert, direct-funded
+  size          AccountSize
+  currency      String          @default("USD")
+  price         Decimal         @db.Decimal(10, 2)
+  profitTarget  Decimal?        @db.Decimal(5, 2) // null for products without an evaluation target
+  dailyDrawdown Decimal         @db.Decimal(5, 2) // percentage
+  maxLoss       Decimal         @db.Decimal(5, 2) // percentage
+  rewardShare   Int // percentage (80, 85, 90)
+  isPublished   Boolean         @default(false)
+  publishedAt   DateTime?
+  archivedAt    DateTime?
+  terms         Json?
+
+  stages      Stage[]
+  evaluations Evaluation[]
+  orders      Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isPublished, createdAt])
+  @@index([isPublished, archivedAt, createdAt])
+}
+
+model Stage {
+  id              String          @id @default(cuid())
+  productId       String
+  name            String
+  stage           EvaluationStage
+  target          Decimal         @db.Decimal(5, 2) // profit target percentage
+  maxLoss         Decimal         @db.Decimal(5, 2) // max loss percentage
+  dailyLoss       Decimal         @db.Decimal(5, 2)
+  overallLoss     Decimal         @db.Decimal(5, 2)
+  overallLossType OverallLossType @default(STATIC)
+  tradingDays     Int             @default(3)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum OverallLossType {
+  STATIC
+  TRAILING
+}
+
+model Evaluation {
+  id            String  @id @default(cuid())
+  orderId       String? @unique
+  customerId    String
+  productId     String
+  accountId     String?
+  authAccountId String?
+  returnOfferPercent Int?
+  returnOfferBaseAmount Decimal? @db.Decimal(10, 2)
+  returnOfferExpiresAt DateTime?
+
+  status       EvaluationStatus @default(PENDING)
+  currentStage EvaluationStage  @default(ONE)
+  phase        EvaluationPhase  @default(EVALUATION)
+
+  startingBalance Decimal @db.Decimal(12, 2)
+  currentBalance  Decimal @default(0) @db.Decimal(12, 2)
+  highestEquity   Decimal @default(0) @db.Decimal(12, 2)
+
+  dailyLossFloor   Decimal @db.Decimal(12, 2)
+  overallLossFloor Decimal @db.Decimal(12, 2)
+
+  startDate      DateTime?
+  completionDate DateTime?
+  lastTradeDate  DateTime?
+
+  tradeCount     Int @default(0)
+  qualifyingDays Int @default(0)
+
+  customer           User                   @relation(fields: [customerId], references: [id])
+  product            Product                @relation(fields: [productId], references: [id])
+  order              Order?                 @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  resetOrders        Order[]                @relation("EvaluationResetOrders")
+  account            MT5Account?            @relation("MT5AccountEvaluations", fields: [accountId], references: [id])
+  accountAuth        Account?               @relation("AccountEvaluations", fields: [authAccountId], references: [id])
+  events             Event[]
+  violations         Violation[]
+  allocations        EvaluationAllocation[]
+  dailyRiskBaselines DailyRiskBaseline[]
+  riskCalculations   RiskCalculation[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  rewards   Reward[]
+}
+
+enum EvaluationStatus {
+  PENDING // Awaiting account allocation
+  ACTIVE // Trading in progress
+  PASSED // Qualified for reward
+  FAILED // Hit loss limit
+  SUSPENDED // Admin intervention
+  CANCELLED // Customer access ended without a rule failure
+  COMPLETED // Final state
+}
+
+enum EvaluationPhase {
+  EVALUATION
+  FUNDED
+}
+
+enum AccountStatus {
+  PENDING_VERIFICATION
+  AVAILABLE
+  RESERVED
+  ASSIGNED
+  UNHEALTHY
+  SUSPENDED
+  RETIRED
+}
+
+enum MonitoringStatus {
+  DISCONNECTED
+  STARTING
+  CONNECTED
+  SYNCHRONIZING
+  HEALTHY
+  STALE
+  ERROR
+  RECONNECTING
+  DISABLED
+}
+
+enum MT5AccountMode {
+  UNVERIFIED
+  DEMO
+  CONTEST
+  REAL
+}
+
+model MT5Account {
+  id               String           @id @default(cuid())
+  accountId        String?          @unique
+  broker           String
+  server           String
+  login            String
+  password         String? // encrypted
+  size             AccountSize
+  category         ProductCategory
+  currency         String           @default("USD")
+  leverage         Int?
+  accountMode      MT5AccountMode   @default(UNVERIFIED)
+  lastVerifiedAt   DateTime?
+  verificationNote String?
+  monitoringStatus MonitoringStatus @default(DISCONNECTED)
+
+  status AccountStatus @default(PENDING_VERIFICATION)
+
+  customerId    String?
+  assignedAt    DateTime?
+  lastHeartbeat DateTime?
+  resetConfirmedAt DateTime?
+
+  evaluations       Evaluation[]           @relation("MT5AccountEvaluations")
+  reservedOrder     Order?                 @relation("OrderReservedAccount")
+  allocations       EvaluationAllocation[]
+  credentialHistory MT5CredentialHistory[]
+  monitoringRecords MonitoringRecord[]
+  accountSnapshots  AccountSnapshot[]
+  positions         MT5Position[]
+  deals             MT5Deal[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([login, server])
+}
+
+model MT5CredentialHistory {
+  id         String    @id @default(cuid())
+  accountId  String
+  account    MT5Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  password   String // encrypted with CREDENTIAL_ENCRYPTION_KEY
+  replacedAt DateTime @default(now())
+
+  @@index([accountId, replacedAt])
+}
+
+// ============================================================================
+// TRADING EVENTS & RISK
+// ============================================================================
+
+model Event {
+  id           String    @id @default(cuid())
+  evaluationId String
+  type         EventType
+  timestamp    DateTime  @default(now())
+
+  equity       Decimal @db.Decimal(12, 2)
+  balance      Decimal @db.Decimal(12, 2)
+  profitLoss   Decimal @db.Decimal(12, 2)
+  floatingLoss Decimal @db.Decimal(12, 2)
+
+  referenceId String? // MT5 order/deal reference
+  rawData     Json?
+
+  evaluation Evaluation @relation(fields: [evaluationId], references: [id])
+}
+
+enum EventType {
+  ACCOUNT_SYNC
+  TRADE_OPEN
+  TRADE_CLOSE
+  DAILY_RESET
+  HEARTBEAT
+  VIOLATION_THRESHOLD
+}
+
+model Violation {
+  id           String            @id @default(cuid())
+  evaluationId String
+  type         ViolationType
+  severity     ViolationSeverity
+  detectedAt   DateTime          @default(now())
+  resolved     Boolean           @default(false)
+  resolvedAt   DateTime?
+  resolvedBy   String?
+  reason       String
+  evidence     Json?
+
+  evaluation Evaluation @relation(fields: [evaluationId], references: [id])
+}
+
+model RiskEvent {
+  id           String        @id @default(cuid())
+  evaluationId String
+  ruleId       String
+  ruleName     String
+  type         RiskEventType
+  message      String
+  currentValue Float
+  threshold    Float
+  timestamp    DateTime      @default(now())
+  metadata     Json?
+
+  @@index([evaluationId, timestamp])
+  @@index([ruleId])
+}
+
+model RiskCalculation {
+  id              String   @id @default(cuid())
+  evaluationId    String
+  snapshotId      String
+  rulebookVersion String
+  status          String
+  rules           Json
+  inputs          Json
+  result          Json
+  calculatedAt    DateTime @default(now())
+
+  evaluation Evaluation      @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  snapshot   AccountSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  @@unique([evaluationId, snapshotId])
+  @@index([evaluationId, calculatedAt])
+}
+
+enum RiskEventType {
+  WARNING
+  BREACH
+}
+
+enum ViolationType {
+  DAILY_LOSS
+  OVERALL_LOSS
+  PROFIT_TARGET
+  POSITION_RISK
+  PROHIBITED_TRADE
+  INACTIVITY
+  TAMPERING
+}
+
+enum ViolationSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+// ============================================================================
+// MONITORING DATA (MT5)
+// ============================================================================
+
+model MonitoringRecord {
+  id                String     @id @default(cuid())
+  timestamp         DateTime   @default(now())
+  symbol            String
+  price             Decimal    @db.Decimal(18, 8)
+  volume            Decimal    @db.Decimal(18, 8)
+  equity            Decimal    @db.Decimal(18, 2)
+  balance           Decimal    @db.Decimal(18, 2)
+  margin            Decimal    @db.Decimal(18, 2)
+  freeMargin        Decimal    @db.Decimal(18, 2)
+  marginLevel       Decimal?   @db.Decimal(18, 4)
+  currency          String     @default("USD")
+  leverage          Int?
+  terminalConnected Boolean    @default(false)
+  accountId         String
+  account           MT5Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, timestamp])
+  @@index([timestamp])
+}
+
+model AccountSnapshot {
+  id                String            @id @default(cuid())
+  timestamp         DateTime
+  receivedAt        DateTime          @default(now())
+  agentId           String
+  equity            Decimal           @db.Decimal(18, 2)
+  balance           Decimal           @db.Decimal(18, 2)
+  profit            Decimal           @db.Decimal(18, 2)
+  margin            Decimal           @db.Decimal(18, 2)
+  freeMargin        Decimal           @db.Decimal(18, 2)
+  marginLevel       Decimal?          @db.Decimal(18, 4)
+  currency          String            @default("USD")
+  leverage          Int?
+  terminalConnected Boolean           @default(false)
+  accountId         String
+  account           MT5Account        @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  riskCalculations  RiskCalculation[]
+
+  @@unique([accountId, agentId, timestamp])
+  @@index([accountId, timestamp])
+  @@index([timestamp])
+}
+
+model EvaluationAllocation {
+  id           String           @id @default(cuid())
+  evaluationId String
+  accountId    String
+  phase        EvaluationPhase
+  stage        EvaluationStage?
+  assignedAt   DateTime         @default(now())
+  releasedAt   DateTime?
+
+  evaluation Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  account    MT5Account @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@unique([evaluationId, accountId])
+  @@index([evaluationId, assignedAt])
+  @@index([accountId, assignedAt])
+}
+
+model DailyRiskBaseline {
+  id                String   @id @default(cuid())
+  evaluationId      String
+  tradingDate       DateTime @db.Date
+  startOfDayBalance Decimal  @db.Decimal(18, 2)
+  accountId         String?
+  startOfDayEquity  Decimal? @db.Decimal(18, 2)
+  openingCapturedAt DateTime?
+  dailyLossFloor    Decimal  @db.Decimal(18, 2)
+  sourceSnapshotId  String?
+  reconciledAt      DateTime @default(now())
+
+  evaluation Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+
+  @@unique([evaluationId, tradingDate])
+  @@index([tradingDate])
+}
+
+model MonitoringAgent {
+  agentId           String           @id
+  version           String
+  status            MonitoringStatus @default(HEALTHY)
+  lastHeartbeat     DateTime         @default(now())
+  accountsMonitored Int              @default(0)
+  errorCount        Int              @default(0)
+  lastError         String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([lastHeartbeat])
+}
+
+model MT5Position {
+  id             String     @id @default(cuid())
+  accountId      String
+  ticket         String
+  symbol         String
+  side           String
+  volume         Decimal    @db.Decimal(18, 8)
+  openPrice      Decimal    @db.Decimal(18, 8)
+  currentPrice   Decimal    @db.Decimal(18, 8)
+  stopLoss       Decimal?   @db.Decimal(18, 8)
+  riskToStopLoss Decimal?   @db.Decimal(18, 2)
+  takeProfit     Decimal?   @db.Decimal(18, 8)
+  profit         Decimal    @db.Decimal(18, 2)
+  swap           Decimal    @default(0) @db.Decimal(18, 2)
+  commission     Decimal?   @db.Decimal(18, 2)
+  openedAt       DateTime
+  isOpen         Boolean    @default(true)
+  closedAt       DateTime?
+  syncedAt       DateTime   @default(now())
+  account        MT5Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, ticket])
+  @@index([accountId, isOpen])
+}
+
+model MT5Deal {
+  id             String     @id @default(cuid())
+  accountId      String
+  ticket         String
+  positionTicket String?
+  symbol         String
+  entry          String
+  type           String
+  volume         Decimal    @db.Decimal(18, 8)
+  price          Decimal    @db.Decimal(18, 8)
+  profit         Decimal    @db.Decimal(18, 2)
+  commission     Decimal    @default(0) @db.Decimal(18, 2)
+  swap           Decimal    @default(0) @db.Decimal(18, 2)
+  occurredAt     DateTime
+  account        MT5Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, ticket])
+  @@index([accountId, occurredAt])
+}
+
+// ============================================================================
+// ORDERS & PAYMENTS
+// ============================================================================
+
+enum DiscountKind {
+  PERCENTAGE
+  FIXED
+}
+
+model DiscountCode {
+  id                        String           @id @default(cuid())
+  code                      String           @unique
+  kind                      DiscountKind
+  value                     Decimal          @db.Decimal(10, 2)
+  isActive                  Boolean          @default(false)
+  showPublicly              Boolean          @default(false)
+  archivedAt                DateTime?
+  startsAt                  DateTime?
+  expiresAt                 DateTime?
+  maxRedemptions            Int?
+  redeemedCount             Int              @default(0)
+  maxRedemptionsPerCustomer Int              @default(1)
+  productCategory           ProductCategory?
+  createdById               String?
+  createdAt                 DateTime         @default(now())
+  updatedAt                 DateTime         @updatedAt
+
+  createdBy   User?                @relation("DiscountCodeCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  redemptions DiscountRedemption[]
+
+  @@index([isActive, startsAt, expiresAt])
+  @@index([createdAt])
+}
+
+model DiscountRedemption {
+  id             String   @id @default(cuid())
+  codeId         String
+  customerId     String
+  orderId        String   @unique
+  codeValue      String
+  baseAmount     Decimal  @db.Decimal(10, 2)
+  discountAmount Decimal  @db.Decimal(10, 2)
+  finalAmount    Decimal  @db.Decimal(10, 2)
+  redeemedAt     DateTime @default(now())
+
+  code     DiscountCode @relation(fields: [codeId], references: [id], onDelete: Restrict)
+  customer User         @relation("DiscountRedemptionCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  order    Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([codeId, customerId])
+  @@index([customerId, redeemedAt])
+}
+
+model Order {
+  id         String @id @default(cuid())
+  customerId String
+  productId  String
+  resetOfEvaluationId String?
+
+  checkoutKey          String? @unique
+  reservedAccountId    String? @unique
+  reservationExpiresAt DateTime?
+
+  amount   Decimal     @db.Decimal(10, 2)
+  currency String
+  status   OrderStatus @default(PENDING)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  customer           User                @relation(fields: [customerId], references: [id])
+  product            Product             @relation(fields: [productId], references: [id])
+  reservedAccount    MT5Account?         @relation("OrderReservedAccount", fields: [reservedAccountId], references: [id], onDelete: SetNull)
+  evaluation         Evaluation?
+  resetSource        Evaluation?         @relation("EvaluationResetOrders", fields: [resetOfEvaluationId], references: [id], onDelete: SetNull)
+  payments           Payment[]
+  discountRedemption DiscountRedemption?
+
+  @@index([customerId, createdAt])
+  @@index([status, reservationExpiresAt])
+  @@index([resetOfEvaluationId, status])
+}
+
+model Payment {
+  id                String  @id @default(cuid())
+  orderId           String
+  provider          String
+  providerPaymentId String? @unique
+  onchainTransferId String? @unique
+
+  status   PaymentStatus @default(CREATED)
+  amount   Decimal       @db.Decimal(10, 2)
+  currency String
+  network  String?
+  address  String?
+  senderAddress String?
+  payAmount Decimal? @db.Decimal(36, 18)
+  payCurrency String?
+  payinExtraId String?
+  payinExtraIdName String?
+  expiresAt DateTime?
+
+  createdAt   DateTime  @default(now())
+  confirmedAt DateTime?
+  refundedAt  DateTime?
+
+  providerPayload Json?
+
+  order  Order   @relation(fields: [orderId], references: [id])
+  refund Refund?
+
+  @@index([orderId, status])
+}
+
+model Consolidation {
+  id           String   @id @default(cuid())
+  network      String
+  chainId      Int
+  tokenContract String?
+  tokenDecimals Int
+  fromAddress  String
+  toAddress    String
+  amountRaw    Decimal  @db.Decimal(36, 18)
+  transactionHash String?
+  blockNumber  BigInt?   @db.BigInt
+  blockExplorerUrl String?
+  status       ConsolidationStatus @default(PENDING)
+  createdBy    String
+  createdAt    DateTime @default(now())
+  confirmedAt  DateTime?
+
+  @@index([network, status])
+  @@index([createdAt])
+}
+
+enum ConsolidationStatus {
+  PENDING   // Admin initiated, awaiting external signature
+  CONFIRMED // Transaction confirmed on-chain
+  FAILED    // Transaction failed or rejected
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FULFILLED
+  FAILED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  CREATED // Invoice generated
+  PENDING // Waiting for payment
+  CONFIRMED // Payment verified
+  UNDERPAID // Partial payment
+  OVERPAID // Excess payment
+  EXPIRED // Invoice expired
+  FAILED // Payment failed
+  REFUNDED // Refund processed
+  DISPUTED // Under review
+  COMPLETED // Payment complete
+  REVERSED // Payment reversed due to blockchain reorganisation
+}
+
+model Refund {
+  id        String @id @default(cuid())
+  paymentId String @unique
+  orderId   String
+
+  amount Decimal      @db.Decimal(10, 2)
+  reason String
+  status RefundStatus @default(PENDING)
+
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+  refundTransferId String? @unique
+  refundTransactionHash String? @unique
+
+  payment Payment @relation(fields: [paymentId], references: [id])
+}
+
+enum RefundStatus {
+  PENDING
+  APPROVED
+  PROCESSED
+  REJECTED
+}
+
+// ============================================================================
+// REWARDS
+// ============================================================================
+
+model Reward {
+  id           String  @id @default(cuid())
+  customerId   String
+  evaluationId String?
+
+  amount Decimal      @db.Decimal(12, 2)
+  status RewardStatus @default(PENDING)
+
+  requestedAt DateTime  @default(now())
+  reviewedAt  DateTime?
+  paidAt      DateTime?
+
+  rejectedReason String?
+
+  customer   User        @relation(fields: [customerId], references: [id])
+  evaluation Evaluation? @relation(fields: [evaluationId], references: [id])
+}
+
+enum RewardStatus {
+  PENDING // Awaiting review
+  APPROVED // Approved, waiting payment
+  PAID // Payment processed
+  REJECTED // Failed review
+  CANCELLED // No longer eligible
+}
+
+// ============================================================================
+// NOTIFICATIONS & SUPPORT
+// ============================================================================
+
+model Notification {
+  id        String           @id @default(cuid())
+  eventKey  String?          @unique
+  userId    String?
+  type      NotificationType
+  title     String
+  content   String
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+enum NotificationType {
+  PAYMENT_CONFIRMED
+  PAYMENT_REVIEW
+  ACCOUNT_ASSIGNED
+  EVALUATION_ACTIVATED
+  EVALUATION_SUSPENDED
+  EVALUATION_PASSED
+  EVALUATION_FAILED
+  VIOLATION_DETECTED
+  REWARD_APPROVED
+  REWARD_REJECTED
+  REWARD_PAID
+  SUPPORT_UPDATED
+  SYSTEM_ANNOUNCEMENT
+}
+
+model SupportTicket {
+  id          String         @id @default(cuid())
+  customerId  String
+  subject     String
+  description String
+  status      TicketStatus   @default(OPEN)
+  priority    TicketPriority @default(NORMAL)
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  resolvedAt DateTime?
+
+  customer User @relation(fields: [customerId], references: [id])
+  messages SupportMessage[]
+}
+
+model SupportMessage {
+  id         String   @id @default(cuid())
+  ticketId   String
+  authorId   String
+  authorRole Role
+  body       String
+  createdAt  DateTime @default(now())
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  CRITICAL
+}
+
+// ============================================================================
+// AUDIT & ADMINISTRATION
+// ============================================================================
+
+model AuditLog {
+  id         String    @id @default(cuid())
+  userId     String?
+  actorType  ActorType
+  action     String
+  resource   String
+  resourceId String?
+  details    Json?
+  ipAddress  String?
+
+  user      User?    @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+enum ActorType {
+  USER
+  ADMIN
+  SYSTEM
+  SERVICE
+}
+
+model SystemSetting {
+  key   String @id
+  value String
+
+  updatedAt DateTime @updatedAt
+}
+
+// ============================================================================
+// RATE LIMITING
+// ============================================================================
+
+model RateLimit {
+  id      String   @id @default(cuid())
+  key     String   @unique
+  count   Int
+  resetAt DateTime
+
+  createdAt DateTime @default(now())
+
+  @@index([resetAt])
+}
+
+// ============================================================================
+// BACKFILL DATA (MOCK FOR DEVELOPMENT)
+// ============================================================================
+
+/// Backfill: Used for initial data population
+model Backfill {
+  id        String            @id @default(cuid())
+  entity    String
+  operation BackfillOperation
+  data      Json
+  processed Boolean           @default(false)
+  error     String?
+
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+}
+
+enum BackfillOperation {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+/// Backup metadata for production
+model Backup {
+  id       String       @id @default(cuid())
+  type     BackupType
+  location String
+  size     String
+  status   BackupStatus
+
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+  error       String?
+}
+
+enum BackupType {
+  DATABASE
+  FILES
+  CONFIG
+}
+
+enum BackupStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+model OTP {
+  id        String   @id @default(cuid())
+  email     String?
+  phone     String?
+  otp       String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model EmailOtp {
+  id           String          @id @default(cuid())
+  email        String
+  purpose      EmailOtpPurpose
+  codeHash     String
+  name         String?
+  passwordHash String?
+  userId       String?
+  resourceId   String?
+  attempts     Int             @default(0)
+  expiresAt    DateTime
+  createdAt    DateTime        @default(now())
+
+  @@unique([email, purpose])
+  @@index([expiresAt])
+}
+
+model EmailOutbox {
+  id             String            @id @default(cuid())
+  recipientEmail String
+  recipientName  String?
+  subject        String
+  textBody       String            @db.Text
+  htmlBody       String?           @db.Text
+  eventKey       String?           @unique
+  status         EmailOutboxStatus @default(PENDING)
+  attempts       Int               @default(0)
+  nextAttemptAt  DateTime          @default(now())
+  sentAt         DateTime?
+  lastError      String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([status, nextAttemptAt])
+  @@index([createdAt])
+}

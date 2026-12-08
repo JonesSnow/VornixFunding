@@ -1,0 +1,1 @@
+ALTER TABLE "MT5Account" ADD COLUMN "resetConfirmedAt" TIMESTAMP(3);

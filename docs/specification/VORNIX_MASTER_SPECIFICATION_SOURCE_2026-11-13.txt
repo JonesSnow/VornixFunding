@@ -1,0 +1,760 @@
+VORNIX COMPLETE PROP TRADING FIRM — BUSINESS, PRODUCT, TECHNICAL &
+DESIGN SPECIFICATION Version: Consolidated Master Specification
+Operating model: Self-managed, local-first Windows deployment Project
+directory: D:
+
+====================================================================== 1.
+EXECUTIVE OVERVIEW
+======================================================================
+
+VORNIX is a self-managed proprietary trading evaluation and simulated
+funding platform. Traders select an evaluation challenge, receive an
+assigned pre-created MetaTrader 5 (MT5) demo account, trade under
+configured rules, and progress through one or more evaluation stages.
+VORNIX monitors the trading account, collects trading data, evaluates
+the rules, and presents results to traders and administrators.
+
+VORNIX owns and controls its core business logic: - Public website and
+challenge catalogue. - Trader registration, authentication and account
+management. - Product, account-size, stage and ruleset configuration. -
+MT5 demo-account inventory. - Account verification and allocation. -
+Local MT5 desktop monitoring. - Trading-data ingestion and historical
+records. - Risk evaluation and challenge progression. - Trader and
+administrator dashboards. - Audit records, notifications and operational
+reporting.
+
+MT5 is the external trading environment. VORNIX’s local monitoring
+software interacts with the actual MT5 desktop application and collects
+information from registered demo accounts. It sends that information to
+VORNIX’s local backend. VORNIX’s backend, not MT5 and not the frontend,
+determines challenge status and rule outcomes.
+
+This is a local-first deployment. The website, backend, PostgreSQL
+database, monitoring program, risk engine, inventory and challenge
+management are intended to run on the owner’s Windows PC. The project is
+located at D:. Do not silently redesign this as a cloud-hosted service.
+
+A planned feature is not an implemented feature; implemented code is not
+verified until tested with real data.
+
+======================================================================
+2. CORE OPERATING PRINCIPLE: LOCAL-FIRST, SELF-MANAGED
+======================================================================
+
+Current intended environment: - Operating system: Windows. - Project
+root: D:. - Application: existing Next.js application. - Language:
+TypeScript. - UI: existing Tailwind CSS setup. - ORM: Prisma. -
+Database: PostgreSQL. - Trading environment: MetaTrader 5 desktop
+application. - Local monitoring process: a separate local
+program/service that interacts with MT5 desktop sessions and
+communicates with the VORNIX backend.
+
+All core business operations remain under VORNIX control.
+
+Do not introduce an external prop-firm management platform. Do not
+replace MT5 desktop interaction with broker API integration. Do not move
+the current deployment to cloud hosting without an explicit decision. Do
+not invent a broker API as the mechanism for logging in to or monitoring
+MT5 accounts.
+
+External services may be used only where separately required and
+approved, such as a domain, email delivery, a future payment provider,
+or the MT5 trading environment itself. These do not change local-first
+ownership of VORNIX’s core platform.
+
+Local-first operational consequences: - The owner’s PC must be running
+for local services and monitoring to operate. - Windows sleep, shutdown,
+network interruption, MT5 disconnection and application crashes can
+interrupt monitoring. - Monitoring health and last successful
+synchronization must be visible. - A monitoring outage must not be
+treated as a trader’s trading-rule violation. - The system needs
+recovery, retry, reconciliation and stale-data handling. - Backups are
+essential because the database is hosted locally.
+
+======================================================================
+3. BUSINESS MODEL AND TRADER JOURNEY
+======================================================================
+
+VORNIX offers trading evaluation challenges. A trader selects a product,
+completes configured evaluation stages and trades through an allocated
+MT5 demo account.
+
+Typical lifecycle: 1. Visitor views the public challenge catalogue. 2.
+Visitor compares challenge categories, account sizes, prices, stages and
+rules. 3. Visitor registers or logs in. 4. Trader selects a challenge.
+5. Application creates an order/challenge record according to the
+enabled business workflow. 6. Allocation engine finds a compatible
+available MT5 demo account. 7. Account is reserved and assigned safely.
+8. Local MT5 monitoring program picks up the assignment. 9. Monitoring
+program interacts with the actual MT5 desktop application and collects
+account/trading data. 10. Backend stores incoming data and evaluates
+applicable rules. 11. Trader sees current performance and challenge
+status in the dashboard. 12. Administrator inspects monitoring health,
+account status, rule events and review requirements. 13. If all stage
+conditions are satisfied, challenge progresses or is marked passed
+according to configured review policy. 14. At challenge end, the account
+is reviewed and is not automatically recycled until reset and
+verification.
+
+Keep separate: - Evaluation account. - Funded or simulated-funded
+account status. - Trader’s challenge record. - MT5 account inventory
+record. - Assignment of an inventory account to a trader/challenge. -
+Product’s configured stages and rules.
+
+Do not assume every account described as funded is a live brokerage
+account. The initial operating model uses MT5 demo accounts. Any future
+live-capital arrangement, payout policy, legal structure or broker
+relationship requires separate decisions.
+
+======================================================================
+4. PRODUCT CATEGORIES AND ACCOUNT TYPES
+======================================================================
+
+The proposed VORNIX product structure has three categories. Account
+sizes and category structures below are planning proposals, not
+immutable commercial terms. They must be configurable by an
+administrator and must not be hardcoded into application logic.
+
+A. BEGINNER - Intended for new or less experienced traders. - Proposed
+evaluation structure: 3-step or 4-step challenge. - Proposed account
+sizes: $5,000 to $60,000. - Accessible entry-level challenge with a
+lower price point. - Each stage has configurable target, loss rules,
+minimum trading days and other conditions. - Exact stage count, prices,
+targets and restrictions remain configurable and require final business
+approval.
+
+B. PRO - Intended for more experienced traders. - Proposed evaluation
+structure: 2-step challenge. - Proposed account sizes: $10,000 to
+$60,000. - The two stages have separately configurable targets and risk
+conditions. - Exact prices and rules remain configurable.
+
+C. EXPERTS - Intended for experienced traders. - Proposed evaluation
+structure: 1-step challenge. - Proposed account sizes: $10,000 to
+$100,000. - Proposed positioning: direct, single-stage evaluation
+pathway before applicable funded/simulated-funded status. - Direct
+funded must not be interpreted as bypassing all evaluation or risk
+checks. Its exact meaning must be defined in final product policy. -
+Exact prices, targets and risk rules remain configurable.
+
+Account size is a product attribute and allocation compatibility
+requirement. A $10,000 challenge must not accidentally receive a $5,000
+or $20,000 account unless an explicit approved compatibility rule allows
+it.
+
+Product configuration should include: - Product name and public
+description. - Category: Beginner, Pro or Experts. - Account size. -
+Account currency. - Product price and display currency. - Number of
+evaluation stages. - Stage order and stage names. - Ruleset assigned to
+each stage. - Trading platform: MT5. - Account type and trading
+environment. - Visibility/publication status. - Availability status. -
+Terms and conditions version. - Created/updated timestamps. -
+Administrator who created or changed the product.
+
+Products must not appear publicly unless intentionally published and
+complete, valid stage and ruleset configuration exists.
+
+======================================================================
+5. ACCOUNT TYPES AND ACCOUNT LIFECYCLE
+======================================================================
+
+Keep these concepts separate.
+
+A. PRODUCT ACCOUNT SIZE The notional challenge size selected by the
+trader, for example $5k, $10k, $25k, $50k, $60k or $100k. The final
+supported list is controlled by product configuration.
+
+B. MT5 ACCOUNT TYPE Actual account characteristics recorded from MT5: -
+Demo account. - Account currency. - Leverage. - Broker/server name. -
+Account login identifier. - Trading permissions and account connection
+state. - Other available metadata needed for compatibility.
+
+C. CHALLENGE STAGE The current evaluation phase, such as Beginner Stage
+1, Stage 2, Stage 3 or Stage 4; Pro Stage 1 or Stage 2; Experts Stage 1.
+
+D. CHALLENGE STATUS Possible statuses: - Pending Allocation. - Active. -
+Stage Passed. - Under Review. - Passed. - Failed. - Suspended. -
+Cancelled. - Completed. A future payment workflow may add Awaiting
+Payment/Activation, but payment integration is deferred.
+
+E. INVENTORY ACCOUNT STATUS Suggested lifecycle: - Pending
+Verification. - Available. - Reserved. - Assigned. - Unhealthy. -
+Suspended. - Retired.
+
+An account must not be allocated while already reserved, assigned,
+suspended, unhealthy or retired.
+
+F. MONITORING STATUS Keep separate from challenge status: - Not
+Connected. - Starting. - Connected. - Synchronizing. - Healthy. -
+Stale. - Error. - Reconnecting. - Disabled.
+
+A monitoring error is an infrastructure/data-quality state. It is not
+automatically a trader failure.
+
+======================================================================
+6. MT5 ACCOUNT INVENTORY — ADMIN-MANAGED STOCK LIST
+======================================================================
+
+VORNIX maintains its own stock/inventory list of pre-created MT5 demo
+accounts. This is an internal account inventory, not a public
+stock-market instrument list.
+
+Administrators manually register accounts that already exist in the MT5
+environment. The admin panel must provide a proper inventory management
+screen.
+
+For each account, store: - Internal VORNIX account ID. - MT5
+login/account number. - MT5 server name. - Broker or server label. -
+Account password/credential reference, stored securely. - Account
+currency. - Account balance or nominal account size. - Leverage, if
+available. - Account type (demo). - Account category or compatibility
+group. - Account status. - Verification status. - Last successful
+verification. - Current assignment, if any. - Last monitoring sync. -
+Monitoring health. - Created/updated timestamps. - Admin who registered
+or changed the record.
+
+Security: - Never return account passwords through public or
+trader-facing APIs. - Encrypt credentials at rest using a suitable
+encryption/secret-management approach. - Never write passwords to logs,
+terminal output, browser console or audit messages. - Restrict
+credential access to the local monitoring component and authorized
+administrative workflows. - Do not store plaintext credentials in source
+code or committed configuration files. - Do not expose credentials in
+screenshots or reports.
+
+Account registration workflow: 1. Admin enters account details. 2.
+Backend validates required fields and uniqueness. 3. Account is created
+as Pending Verification. 4. Local monitoring program attempts
+verification through the actual MT5 desktop workflow. 5. Account server,
+login and connection are checked. 6. Successful verification marks the
+account Available if compatibility checks pass. 7. Failed verification
+records a clear reason and marks the account Unhealthy or Pending
+Verification. 8. Every status transition is auditable.
+
+Inventory screen: - Search by login, internal ID, server or account
+size. - Filter by status, currency, leverage, category and assignment. -
+Sort by account size, status, last sync and creation date. - Add one
+account manually. - Edit safe metadata. - Suspend or retire an
+account. - Inspect verification and monitoring history. - View
+assignment history. - Bulk import only through a validated, secure
+workflow if later implemented.
+
+Do not expose passwords in inventory tables.
+
+======================================================================
+7. LOCAL MT5 DESKTOP LOGIN AND MONITORING LOOP
+======================================================================
+
+THIS IS A CENTRAL VORNIX REQUIREMENT.
+
+The monitoring program must interact with the actual MetaTrader 5
+desktop application installed on the local Windows PC. It must not be
+replaced with a broker API login system.
+
+The exact automation technology and data-extraction method must be
+proven in a working proof of concept. Do not claim desktop automation
+works until tested with real MT5 demo accounts.
+
+Intended architecture:
+
+VORNIX PostgreSQL inventory -> VORNIX local backend/API -> Local MT5
+monitoring program/agent -> Actual MT5 desktop application(s) -> Read
+account state, positions and trading history -> Validate and normalize
+collected data -> Authenticated local API submission -> VORNIX backend
+ingestion -> PostgreSQL snapshots, positions, deals and sync logs ->
+Risk engine and dashboards
+
+Monitoring loop: 1. Agent starts on the Windows PC. 2. Agent
+authenticates to the VORNIX local backend. 3. Agent sends a heartbeat
+and reports version and health. 4. Agent retrieves accounts assigned to
+it or queued for monitoring. 5. Agent checks whether the relevant MT5
+desktop terminal/session is available. 6. Agent interacts with the
+actual MT5 desktop application to log in or select the required
+registered demo account using securely retrieved credentials. 7. Agent
+verifies the active login and server before collecting data. 8. Agent
+reads available account information. 9. Agent reads open positions. 10.
+Agent reads available closed-deal/trading history since the last
+successful cursor or timestamp. 11. Agent collects account connection
+state and collection errors. 12. Agent validates that data belongs to
+the intended MT5 login and server. 13. Agent sends normalized data to
+the local VORNIX API. 14. Backend validates assignment and payload. 15.
+Backend stores snapshots and upserts current positions. 16. Backend
+ingests historical deals idempotently. 17. Backend runs risk evaluation
+using the correct ruleset and data freshness. 18. Agent records the
+result and moves to the next account. 19. The loop repeats after the
+configured interval. 20. Heartbeat, last successful sync, errors and
+queue state remain visible to administrators.
+
+The monitoring interval must be configurable. Do not assume a fixed
+interval without testing resource use and MT5 behavior.
+
+Multiple-account operation: - Test whether one MT5 terminal can safely
+switch between accounts. - Test whether separate terminal instances or
+profiles are required. - Never assume a terminal can monitor multiple
+simultaneous logins without conflict. - Ensure the active MT5 login is
+verified before reading data. - Never attribute account A data to
+account B. - Use a queue or scheduler to control account processing. -
+Prevent concurrent workers from operating the same terminal session
+unsafely. - Add timeouts, retries, backoff and recovery. - Persist the
+last successful history cursor. - Reconcile after downtime so missed
+deals are not silently lost. - Provide an admin-visible
+account-by-account sync state.
+
+Potential desktop automation failures: - Terminal window closed. - Login
+dialog changed. - MT5 disconnected. - Server unavailable. - Session
+expired or requires interaction. - Windows locked, sleeping or
+rebooted. - UI layout/resolution changed. - Modal dialog blocks
+automation. - Multiple terminal instances interfere. - Local PC offline.
+
+The agent must detect and report these conditions. It must not invent
+data or silently report a successful sync when the terminal was
+unavailable.
+
+Data to collect when available: - MT5 login/account number. - Server. -
+Account currency. - Balance. - Equity. - Floating profit/loss. -
+Margin. - Free margin. - Margin level. - Leverage. - Open positions. -
+Position ticket/identifier. - Symbol. - Buy/sell direction. - Volume/lot
+size. - Entry price. - Current price. - Stop loss. - Take profit. - Open
+time. - Swap. - Commission, where available. - Closed deals/trading
+history. - Realized profit/loss. - Fees and swaps, where available. -
+Last successful sync. - Terminal connection state. - Data collection
+errors.
+
+Data availability depends on what the MT5 desktop environment exposes
+through the chosen proven integration method. Mark unavailable fields
+explicitly; do not fabricate them.
+
+The agent should not have unrestricted direct database access. It should
+communicate with the backend through authenticated, validated local API
+endpoints.
+
+======================================================================
+8. LOCAL BACKEND AND API
+======================================================================
+
+The backend is the authority for business rules and state transitions.
+
+It must provide authenticated endpoints or equivalent service operations
+for: - Agent authentication. - Agent heartbeat. - Agent configuration. -
+Assigned account queue. - Account verification results. - Account
+connection status. - Account snapshots. - Open position
+synchronization. - Closed-deal/history ingestion. - Sync errors and
+logs. - Monitoring health. - Risk evaluation requests or events, as
+appropriate.
+
+Backend requirements: - Validate every request. - Authenticate the
+monitoring agent. - Confirm account exists and is assigned/authorized. -
+Validate login/server identity. - Reject data for unknown or mismatched
+accounts. - Use transactions where multiple records must change
+together. - Use idempotency keys or unique external identifiers to avoid
+duplicate history. - Record timestamps and source metadata. - Handle
+out-of-order and repeated events safely. - Keep a clear error response
+contract. - Never trust frontend-provided risk outcomes. - Never allow a
+trader to access another trader’s account data.
+
+The backend should centralize product rules, account allocation,
+challenge progression, risk calculations, permission checks, audit
+events and data-quality/monitoring status.
+
+======================================================================
+9. RISK ENGINE AND TRADING RULES
+======================================================================
+
+The risk engine evaluates each assigned account against the ruleset for
+the current product and stage.
+
+Potential configurable rules: - Profit target. - Daily loss limit. -
+Maximum overall loss. - Static drawdown. - Trailing drawdown. - Minimum
+trading days. - Maximum trading days, if applicable. - Maximum lot
+size. - Position-size restrictions. - Maximum open positions. - Allowed
+instruments/symbols. - Restricted instruments. - News trading
+restrictions, if adopted. - Overnight holding restrictions. - Weekend
+holding restrictions. - Inactivity rules. - Other approved
+product-specific restrictions.
+
+Do not assume all rules apply to every product. Each rule must be
+configurable and explicitly assigned.
+
+Every risk rule must define: - Exact formula. - Reference
+balance/equity. - Whether floating P/L is included. - Treatment of
+commission and swap. - Reset timezone and reset time. - Evaluation
+frequency. - Breach threshold. - Warning threshold, if applicable. -
+Whether breach is immediate or requires review. - Evidence stored. -
+Action following a breach.
+
+Daily loss and maximum overall loss are distinct rules and must be
+calculated separately.
+
+Risk engine requirements: - Use server-side/backend calculations. - Use
+reliable timestamps and a defined timezone. - Handle missing or stale
+data. - Store ruleset version used for every evaluation. - Store
+calculation inputs and result. - Preserve warnings and violations as
+historical events. - Prevent duplicate breach events. - Support manual
+review when configured.
+
+Possible outcomes: - Active. - Within Limits. - Warning. - Breached. -
+Passed. - Failed. - Pending Review. - Monitoring Issue. - Data Stale.
+
+Do not convert Monitoring Issue or Data Stale into trader failure
+automatically.
+
+======================================================================
+10. CHALLENGE PROGRESSION
+======================================================================
+
+A challenge may have one or multiple stages depending on product
+category: - Beginner: proposed 3 or 4 stages. - Pro: proposed 2
+stages. - Experts: proposed 1 stage.
+
+Stage progression must be determined by backend logic.
+
+Before marking a stage passed, verify: - Profit target reached. - Daily
+loss rule respected. - Overall loss rule respected. - Minimum trading
+days met. - All applicable rules satisfied. - Data sufficiently fresh
+and complete. - No unresolved monitoring/data-quality issue invalidates
+the evaluation. - Manual review completed if the product requires it.
+
+A progress bar reaching 100% is not sufficient evidence of passing.
+
+Record stage start, evaluations, rule events, warnings, breaches, manual
+review, pass/fail decision, decision timestamp, ruleset version and
+supporting snapshots/trading records.
+
+Do not automatically recycle a completed MT5 account. An administrator
+must review, reset, verify and return it to Available status.
+
+======================================================================
+11. TRADER DASHBOARD
+======================================================================
+
+The trader dashboard must show only the authenticated trader’s own
+information.
+
+Core sections: - Current challenge. - Product and account size. -
+Current stage. - MT5 account login identifier, appropriately masked if
+needed. - Account connection state. - Last successful monitoring sync. -
+Balance. - Equity. - Floating profit/loss. - Realized profit/loss. -
+Profit target and remaining amount. - Daily loss limit and remaining
+allowance. - Overall loss limit and remaining allowance. - Trading
+days. - Open positions. - Recent trading history. - Warnings and rule
+violations. - Challenge timeline and progression. - Monitoring/data
+freshness indicator.
+
+Distinguish: - Live account data from latest successful sync. -
+Historical trading data. - Calculated challenge metrics. - Stale or
+unavailable information.
+
+Never display fake balances, fabricated trades or hardcoded performance
+statistics as real data.
+
+======================================================================
+12. ADMIN DASHBOARD
+======================================================================
+
+The admin dashboard is the operational control center.
+
+Required areas: - Overview and operational health. - Trader
+management. - Product catalogue management. - Account-size
+configuration. - Stage management. - Ruleset/risk configuration. - MT5
+account inventory. - Account verification. - Account allocation and
+reassignment workflow. - Monitoring agent status. - Per-account
+synchronization status. - Challenge management. - Risk warnings and
+breach events. - Manual review queue. - Trader support/notes, if
+implemented. - Audit logs. - Operational reports.
+
+Admin actions must be permission-controlled and auditable.
+
+High-risk actions, such as suspending an account, changing a ruleset for
+an active challenge, manually changing a challenge outcome, or resetting
+an MT5 account, must require clear confirmation and create an audit
+record.
+
+======================================================================
+13. DATABASE AND DATA MODEL
+======================================================================
+
+Use the existing PostgreSQL and Prisma setup. Inspect the real schema
+and migration history before making changes. Do not reset an existing
+database just to make development easier.
+
+Core entities may include: - User. - TraderProfile. - AdminProfile or
+role/permission records. - Product. - ProductStage. - Ruleset. - Rule. -
+MT5Account. - MT5AccountCredential or secure credential reference. -
+MT5AccountVerification. - AccountAssignment. - Challenge. -
+ChallengeStage. - MonitoringAgent. - MonitoringHeartbeat. -
+MonitoringSync. - AccountSnapshot. - OpenPosition. - TradingDeal. -
+RiskEvaluation. - RiskEvent. - ChallengeEvent. - Notification. -
+AuditLog. - Future Order and Payment records, only when scope is
+approved.
+
+Design requirements: - Explicit foreign keys and appropriate
+constraints. - Prevent an MT5 account from being actively assigned to
+multiple challenges. - Preserve account assignment history. - Preserve
+historical account snapshots. - Preserve trading deals. - Use unique
+external identifiers for MT5 deals/positions where appropriate. - Make
+ingestion idempotent. - Keep current open-position state separate from
+historical deal records. - Add indexes for account, trader, challenge,
+status and timestamp queries. - Use database transactions for allocation
+and important state transitions. - Store ruleset versions so historical
+decisions can be reproduced. - Use migrations that match the actual
+schema. - Back up before risky migration operations.
+
+Do not create duplicate or contradictory models. Reuse established
+project structures where correct.
+
+======================================================================
+14. SECURITY AND RELIABILITY
+======================================================================
+
+Security: - Hash user passwords with a suitable password-hashing
+algorithm. - Use secure session handling. - Enforce backend
+authorization. - Protect admin routes. - Encrypt MT5 credentials at
+rest. - Keep secrets out of source control. - Never expose credentials
+to the frontend. - Validate and sanitize API input. - Rate-limit
+sensitive authentication and administrative endpoints as appropriate. -
+Record security-relevant events. - Do not log passwords, API keys or
+tokens.
+
+Reliability: - Agent heartbeat and health checks. - Sync timeouts and
+retry policies. - Idempotent ingestion. - Data freshness detection. -
+Recovery after Windows restart. - Recovery after MT5 disconnection. -
+Database backup and restore procedure. - Error logs with useful
+diagnostics. - No false trader failures caused by infrastructure
+outages.
+
+The local PC is a single operational dependency. Document the required
+startup order and recovery procedure.
+
+======================================================================
+15. PAYMENT SCOPE
+======================================================================
+
+Payment gateway integration is deferred.
+
+Do not integrate a payment processor, execute financial transactions or
+invent a payout system as part of current implementation.
+
+Keep architecture extensible for future: - Orders. - Payment records. -
+Payment status. - Refund records. - Payout records, if separately
+approved.
+
+Do not display a checkout flow as operational if no payment provider has
+been integrated and tested.
+
+Any commercial pricing in the catalogue must be tied to approved product
+configuration. Do not invent finalized prices.
+
+======================================================================
+16. PROFESSIONAL DESIGN THEME — VORNIX INSTITUTIONAL DARK
+======================================================================
+
+Chosen design direction: VORNIX Institutional Dark.
+
+The interface should look like a serious trading technology and
+financial operations platform. It must be premium, precise, restrained
+and readable. Avoid generic AI templates, excessive gradients, neon
+overload, decorative glass effects and unnecessary cards.
+
+Color system: - Main background: deep midnight navy, approximately
+#0B1220. - Secondary background: slate navy, approximately #111C2E. -
+Elevated panel: approximately #172438. - Primary text: soft white,
+approximately #F3F6FA. - Secondary text: muted blue-gray, approximately
+#9AA9BC. - Primary accent: controlled teal, approximately #18B6A4. -
+Positive/success: muted green, approximately #35B779. - Warning: warm
+amber, approximately #E7A93B. - Danger/breach: restrained red,
+approximately #E05B63. - Borders: subtle blue-gray, approximately
+#26364B.
+
+These are proposed design tokens. Keep them centralized in the existing
+design system and Tailwind configuration. Confirm compatibility with the
+installed Tailwind version before changing configuration.
+
+Typography: - Clean modern sans-serif for interface text. - Tabular
+numerals for balances, equity, P/L, percentages and account values. -
+Consistent font weights and hierarchy. - Avoid oversized headings in
+operational dashboards.
+
+Layout: - Desktop-first admin experience, responsive on mobile. - Left
+navigation for trader/admin workspaces. - Clear top bar with
+account/user context and system status. - Main content with deliberate
+spacing. - Dense data tables where operationally useful. - Charts only
+where they add analytical value. - Consistent buttons, inputs,
+dropdowns, dialogs and status labels. - Clear loading, empty, error and
+success states. - Accessible contrast and keyboard navigation.
+
+Status colors: - Teal/green: healthy, active or passed. - Amber:
+warning, pending or review. - Red: breached, failed or critical error. -
+Gray: inactive, unavailable or retired. - Blue/teal: informational or
+monitoring state.
+
+Public website: - Strong brand presentation. - Clear challenge
+comparisons. - Readable product rules. - Transparent account sizes and
+stages. - Clear calls to action. - Responsive navigation. - No false
+claims about funding, execution or payouts.
+
+Trader dashboard: - Prioritize account performance and rule
+compliance. - Show freshness of the last MT5 sync prominently. - Make
+loss allowances and remaining targets easy to understand. - Do not
+overwhelm traders with administrative data.
+
+Admin dashboard: - Prioritize inventory, monitoring health, allocation,
+risk events and review queues. - Make account status and monitoring
+failures obvious. - Use tables and filters for operational work.
+
+======================================================================
+17. EXISTING TECHNOLOGY AND DEVELOPMENT RULES
+======================================================================
+
+Preserve the established stack: - Next.js. - TypeScript. - Tailwind
+CSS. - Prisma. - PostgreSQL. - Existing project dependencies unless a
+change is justified.
+
+The project is at D:and is intended to run locally on Windows.
+
+Development rules: - Inspect before modifying. - Fix root causes rather
+than suppressing errors. - Do not introduce duplicate type
+definitions. - Keep shared types consistent with Prisma and API
+contracts. - Keep business logic in the backend. - Do not trust
+frontend-calculated risk outcomes. - Do not fabricate demo data as
+production data. - Do not remove existing security checks. - Do not
+rewrite working modules without justification. - Do not run destructive
+database operations without explicit approval. - Do not claim a command
+passed unless it actually ran. - Do not claim browser or MT5
+verification unless it actually occurred. - Keep an accurate record of
+files changed and tests run.
+
+Previously reported products-page issues to verify and correct: -
+Missing type exports such as AccountSizeLabel, AccountSizeValue and
+OverallLossType. - ProductWithRulesets duplicate definition between
+shared types and product-management code. - Missing VORNIX Tailwind
+color tokens, including teal, amber, red, lime, secondary background and
+element background. - Products API response and frontend type
+consistency. - Published-product filtering and complete stage/ruleset
+configuration.
+
+These are reported issues, not proof that fixes have been applied.
+Inspect current files before editing.
+
+======================================================================
+18. IMPLEMENTATION ORDER
+======================================================================
+
+PHASE 1 — Project and environment - Inspect project structure. - Confirm
+Windows local environment. - Inspect environment variables without
+exposing secrets. - Verify PostgreSQL connection. - Inspect Prisma
+schema and migrations. - Establish safe backup and recovery process.
+
+PHASE 2 — Database and backend foundation - Reconcile schema and
+migrations. - Fix TypeScript and API contracts. - Implement
+authentication and authorization. - Implement products, stages and
+rulesets. - Validate published catalogue behavior.
+
+PHASE 3 — MT5 inventory and allocation - Build admin inventory screens
+and APIs. - Implement secure credential handling. - Implement
+verification workflow. - Implement transactional reservation and
+allocation. - Test duplicate-allocation prevention.
+
+PHASE 4 — MT5 desktop proof of concept - Prove interaction with the
+actual installed MT5 desktop application. - Verify login and server
+identity. - Collect account balance/equity. - Collect open positions. -
+Collect trading history. - Test disconnect and recovery. - Test multiple
+accounts and terminal/session behavior. - Document limitations honestly.
+
+PHASE 5 — Monitoring service - Implement agent authentication and
+heartbeat. - Implement account queue and monitoring loop. - Implement
+normalized data ingestion. - Implement retries, timeouts and
+reconciliation. - Implement monitoring health screens.
+
+PHASE 6 — Risk engine and progression - Implement exact configurable
+formulas. - Implement ruleset versioning. - Implement warning and breach
+events. - Implement stage pass/fail/review logic. - Test stale-data and
+monitoring-outage handling.
+
+PHASE 7 — Dashboards and public website - Implement trader dashboard
+using real backend data. - Implement admin dashboard. - Implement public
+website and catalogue. - Apply VORNIX Institutional Dark theme
+consistently.
+
+PHASE 8 — Verification - TypeScript checks. - Lint. - Prisma
+validation. - Migration checks. - Unit and integration tests. - API
+tests. - Production build. - Browser workflow tests. - Actual MT5
+demo-account tests. - Backup/restore test.
+
+======================================================================
+19. END-TO-END ACCEPTANCE TEST
+======================================================================
+
+The system is not considered operational until this workflow is tested:
+
+1.  Admin logs in.
+2.  Admin creates a Beginner, Pro or Experts product.
+3.  Admin configures account size, stages and rulesets.
+4.  Admin registers a real pre-created MT5 demo account in inventory.
+5.  Local monitoring program verifies it through MT5 desktop.
+6.  Account becomes Available.
+7.  Trader registers and selects a challenge through the actual enabled
+    workflow.
+8.  Backend reserves and assigns a compatible account.
+9.  Monitoring agent detects the assignment.
+10. Agent interacts with actual MT5 desktop and verifies the intended
+    login.
+11. Agent collects actual account information and trading data.
+12. Backend receives and validates the data.
+13. Database stores snapshots, positions and deals without duplication.
+14. Risk engine evaluates the correct ruleset.
+15. Trader dashboard displays latest verified data and sync timestamp.
+16. Admin dashboard displays account, monitoring and risk status.
+17. A test warning or breach is recorded with evidence.
+18. Challenge progression is calculated by backend logic.
+19. Monitoring interruption is reported as a monitoring issue, not a
+    trader failure.
+20. Recovery and subsequent synchronization work correctly.
+
+Use controlled demo accounts and safe test data. Never use a real
+trader’s account for destructive testing.
+
+======================================================================
+20. DEFINITION OF DONE AND HONEST REPORTING
+======================================================================
+
+For every feature, distinguish: - PLANNED: requirements documented. -
+IMPLEMENTED: code has been written. - TESTED: a relevant test actually
+ran. - VERIFIED: behavior was observed successfully in the intended
+environment. - BLOCKED: a real dependency or permission prevents
+completion.
+
+The final report must include: - Features implemented. - Files created
+and modified. - Database migrations applied. - Tests executed and actual
+results. - Browser workflows verified. - MT5 desktop workflows
+verified. - Monitoring limitations. - Security issues. - Remaining
+bugs. - Unimplemented features. - Exact next steps.
+
+Do not declare VORNIX complete merely because the application compiles
+or homepage renders.
+
+======================================================================
+21. FINAL PRODUCT PRINCIPLE
+======================================================================
+
+VORNIX is the owner-controlled business and operations platform.
+
+The MT5 desktop application is the trading environment.
+
+The local monitoring program repeatedly interacts with MT5 desktop
+sessions, verifies the correct account, collects account/trading data,
+and sends it to the VORNIX backend.
+
+The VORNIX backend stores information, evaluates trading rules, controls
+challenge progression, and powers trader/admin dashboards.
+
+The account inventory is managed internally by VORNIX. Products, account
+sizes, stages, risk rules, assignments and historical records are
+controlled by VORNIX.
+
+The platform must remain local-first on the owner’s Windows PC unless a
+future explicit infrastructure decision changes that requirement.
+
+Build a real, secure, testable system. Do not substitute mockups,
+hardcoded statistics, unverified claims or a generic trading dashboard
+for required functionality.
+
+END OF VORNIX MASTER SPECIFICATION

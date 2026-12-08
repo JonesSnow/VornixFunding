@@ -1,0 +1,191 @@
+/**
+ * VORNIX Premium Design System
+ * =================================
+ * Comprehensive design tokens, components, and themes
+ * for a professional trading evaluation platform
+ */
+
+/* ==========================================================================
+   COLOR SYSTEM
+   ========================================================================== */
+
+:root {
+  /* Brand Colors - Premium Financial Tech */
+  --vornix-midnight: #0B1117;        /* Primary brand - deep, professional */
+  --vornix-secondary: #101820;       /* Surface tier 1 */
+  --vornix-surface: #151E28;         /* Surface tier 2 */
+  --vornix-elevated: #1C2733;        /* Elevated surfaces */
+
+  /* Accent Colors - Gold gradient for premium feel */
+  --vornix-gold: #FFD700;            /* Gold - default/primary */
+  --vornix-copper: #FF8C42;            /* Copper - gold gradient secondary */
+  --vornix-emerald: #19C792;         /* Success, positive */
+  --vornix-teal: #46D9C2;            /* Informational, secondary */
+  --vornix-silver: #C5D0DC;          /* Text, secondary UI */
+  --vornix-amber: #F2B85B;           /* Warning, caution */
+  --vornix-red: #FF6B72;             /* Error, destructive */
+  --vornix-rose: #F97316;            /* Rose - alternative error/destructive */
+
+  /* Semantic Color Mappings */
+  --vornix-background: #0B1117;      /* Main background */
+  --vornix-foreground: #C5D0DC;    /* Primary text */
+  --vornix-primary: #0B1117;         /* Primary brand */
+  --vornix-primary-foreground: #C5D0DC;
+
+  --vornix-secondary-bg: #101820;    /* Secondary background */
+  --vornix-secondary-foreground: #C5D0DC;
+
+  --vornix-surface-bg: #151E28;      /* Card/surface background */
+  --vornix-surface-foreground: #C5D0DC;
+
+  --vornix-elevated-bg: #1C2733;     /* Elevated surfaces */
+  --vornix-elevated-foreground: #C5D0DC;
+
+  --vornix-success: #19C792;
+  --vornix-success-foreground: #0B1117;
+
+  --vornix-info: #46D9C2;
+  --vornix-info-foreground: #0B1117;
+
+  --vornix-warning: #F2B85B;
+  --vornix-warning-foreground: #0B1117;
+
+  --vornix-error: #FF6B72;
+  --vornix-error-foreground: #0B1117;
+
+  --vornix-text-primary: #C5D0DC;
+  --vornix-text-secondary: #8CA1B8;
+  --vornix-text-disabled: #52657D;
+
+  --vornix-border: #2D3A48;
+  --vornix-input: #2D3A48;
+  --vornix-ring: #19C792;
+  --vornix-mutt: #52657D;
+
+  /* Status Colors for Account/Item States */
+  --vornix-status-pending: #F2B85B;    /* Amber */
+  --vornix-status-available: #19C792;  /* Emerald */
+  --vornix-status-reserved: #46D9C2;   /* Teal */
+  --vornix-status-assigned: #432CB5;  /* Purple */
+  --vornix-status-unhealthy: #F97316; /* Orange */
+  --vornix-status-suspended: #EF4444;  /* Red */
+  --vornix-status-retired: #9CA3AF;    /* Gray */
+
+  /* Card & UI Element Colors */
+  --vornix-card-bg: #151E28;
+  --vornix-card-border: #2D3A48;
+  --vornix-element-bg: #1C2733;
+}
+
+/* Dark Mode Theme */
+.dark {
+  --vornix-background: #0B1117;
+  --vornix-foreground: #C5D0DC;
+  --vornix-primary: #0B1117;
+  --vornix-primary-foreground: #C5D0DC;
+  --vornix-secondary-bg: #101820;
+  --vornix-secondary-foreground: #C5D0DC;
+  --vornix-surface-bg: #151E28;
+  --vornix-surface-foreground: #C5D0DC;
+  --vornix-elevated-bg: #1C2733;
+  --vornix-elevated-foreground: #C5D0DC;
+  --vornix-border: #2D3A48;
+  --vornix-input: #2D3A48;
+  --vornix-ring: #19C792;
+  --vornix-mutt: #52657D;
+  --vornix-text-primary: #C5D0DC;
+  --vornix-text-secondary: #8CA1B8;
+  --vornix-text-disabled: #52657D;
+}
+
+/* ==========================================================================
+   TYPOGRAPHY
+   ========================================================================== */
+
+:root {
+  /* Font Family */
+  --vornix-font-family: 'Inter', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --vornix-font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Font Weights */
+  --vornix-font-weight-light: 300;
+  --vornix-font-weight-normal: 400;
+  --vornix-font-weight-medium: 500;
+  --vornix-font-weight-semibold: 600;
+  --vornix-font-weight-bold: 700;
+  --vornix-font-weight-extrabold: 800;
+
+  /* Typography Scale - Fluid scaling */
+  --vornix-text-display: clamp(2.5rem, 5vw, 4rem);
+  --vornix-text-h1: clamp(1.75rem, 3vw, 2.5rem);
+  --vornix-text-h2: clamp(1.5rem, 2.5vw, 2rem);
+  --vornix-text-h3: clamp(1.25rem, 2vw, 1.75rem);
+  --vornix-text-h4: clamp(1.125rem, 1.8vw, 1.5rem);
+  --vornix-text-h5: clamp(1rem, 1.5vw, 1.25rem);
+  --vornix-text-h6: clamp(0.875rem, 1.2vw, 1rem);
+  --vornix-text-body: 1rem;
+  --vornix-text-small: 0.875rem;
+  --vornix-text-smaller: 0.75rem;
+
+  /* Line Heights */
+  --vornix-leading-tight: 1.1;
+  --vornix-leading-snug: 1.25;
+  --vornix-leading-normal: 1.5;
+  --vornix-leading-relaxed: 1.625;
+
+  /* Letter Spacing */
+  --vornix-tracking-tight: -0.02em;
+  --vornix-tracking-normal: 0;
+  --vornix-tracking-wide: 0.025em;
+  --vornix-tracking-wider: 0.05em;
+}
+
+/* ==========================================================================
+   SPACING SYSTEM
+   ========================================================================== */
+
+:root {
+  /* Base spacing unit: 4px */
+  --vornix-space-1: 0.25rem;  /* 4px */
+  --vornix-space-2: 0.5rem;   /* 8px */
+  --vornix-space-3: 0.75rem;  /* 12px */
+  --vornix-space-4: 1rem;     /* 16px */
+  --vornix-space-5: 1.25rem;  /* 20px */
+  --vornix-space-6: 1.5rem;   /* 24px */
+  --vornix-space-7: 1.75rem;  /* 28px */
+  --vornix-space-8: 2rem;     /* 32px */
+  --vornix-space-10: 2.5rem;  /* 40px */
+  --vornix-space-12: 3rem;    /* 48px */
+  --vornix-space-16: 4rem;    /* 64px */
+  --vornix-space-20: 5rem;    /* 80px */
+  --vornix-space-24: 6rem;    /* 96px */
+
+  /* Component-specific spacing */
+  --vornix-inset-1: 0.25rem;
+  --vornix-inset-2: 0.5rem;
+  --vornix-inset-3: 0.75rem;
+  --vornix-inset-4: 1rem;
+  --vornix-inset-5: 1.25rem;
+  --vornix-inset-6: 1.5rem;
+
+  /* Border Radius */
+  --vornix-radius-none: 0rem;
+  --vornix-radius-sm: 0.25rem;   /* 4px */
+  --vornix-radius-md: 0.375rem;  /* 6px */
+  --vornix-radius-lg: 0.5rem;    /* 8px */
+  --vornix-radius-xl: 0.75rem;   /* 12px */
+  --vornix-radius-2xl: 1rem;     /* 16px */
+  --vornix-radius-3xl: 1.5rem;   /* 24px */
+  --vornix-radius-full: 9999px;  /* Pill */
+
+  /* Shadows - Subtle, professional */
+  --vornix-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05), 0 1px -1px 0 rgba(0, 0, 0, 0.02);
+  --vornix-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+  --vornix-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --vornix-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --vornix-shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+
+  /* Outline & Focus Rings */
+  --vornix-ring-color: 0 100% 50%; /* Emerald */
+  --vornix-ring-offset: 0 100% 50% / 20%;
+}

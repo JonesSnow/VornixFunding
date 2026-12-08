@@ -1,0 +1,27 @@
+.dashboard-screen { --dashboard-line: #373b3e; }
+.dashboard-header { position: relative; }
+.dashboard-header h1 { max-width: 20ch; }
+.dashboard-summary { background: #15181a; }
+.dashboard-account-hero { position: relative; isolation: isolate; overflow: hidden; background: #17191b url('/images/vornix-market-hero.webp') right center / auto 140% no-repeat; }
+.dashboard-account-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(15,17,19,.96), rgba(15,17,19,.75) 58%, rgba(15,17,19,.5)); }
+.dashboard-section-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .6rem 1.5rem; margin-bottom: 1.15rem; }
+.dashboard-section-heading p, .dashboard-section-heading > span { color: var(--vornix-text-secondary); font-size: .8rem; line-height: 1.5; }
+.dashboard-section-heading p { margin-top: .3rem; }
+.dashboard-section-heading > span { font-family: var(--font-mono), monospace; }
+.dashboard-stage-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem,1fr)); border: 1px solid var(--dashboard-line); background: #15181a; }
+.dashboard-stage-list li { display: flex; flex-direction: column; gap: .6rem; min-height: 8rem; padding: 1.2rem; border-right: 1px solid var(--dashboard-line); }
+.dashboard-stage-list li:last-child { border-right: 0; }
+.dashboard-stage-list li[aria-current='step'] { background: #2b2422; box-shadow: inset 0 2px 0 var(--vornix-accent); }
+.dashboard-stage-list strong { font-size: 1rem; }
+.dashboard-stage-list li > span:last-child { color: var(--vornix-text-secondary); font-size: .8rem; line-height: 1.5; }
+.dashboard-stage-index { color: var(--vornix-accent); font: 600 .72rem/1 var(--font-mono), monospace; }
+.dashboard-phase { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding: 1.25rem; border: 1px solid var(--dashboard-line); background: #15181a; }
+.dashboard-phase span { color: var(--vornix-text-secondary); }
+.dashboard-day-progress { display: grid; gap: .5rem; padding: 1.2rem; border: 1px solid var(--dashboard-line); border-top: 0; background: #15181a; }
+.dashboard-day-progress > div:first-child { display: flex; justify-content: space-between; gap: 1rem; font-size: .85rem; }
+.dashboard-day-progress > div:first-child span { font-family: var(--font-mono), monospace; color: var(--vornix-text-secondary); }
+.dashboard-day-track { display: block; height: .55rem; overflow: hidden; background: #34383b; }
+.dashboard-day-track span { display: block; height: 100%; background: var(--vornix-accent); }
+.dashboard-objectives { min-height: 8rem; }
+.dashboard-objectives-status { padding-block: 1rem; color: var(--vornix-text-secondary); font-size: .75rem; line-height: 1.5; }
+@media (max-width: 700px) { .dashboard-stage-list { grid-template-columns: 1fr; } .dashboard-stage-list li { min-height: 0; border-right: 0; border-bottom: 1px solid var(--dashboard-line); } .dashboard-account-hero { background-position: 65% center; } }

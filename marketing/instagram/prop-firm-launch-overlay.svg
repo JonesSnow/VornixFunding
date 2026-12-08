@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+  <rect x="0" y="0" width="720" height="1350" fill="#090B0C" opacity=".24"/>
+  <path d="M68 76h944M68 1250h944" stroke="#E8E8E4" stroke-width="2" opacity=".7"/>
+  <text x="68" y="138" fill="#F5F4F0" font-family="Arial,sans-serif" font-size="52" font-weight="800" letter-spacing="6">VORNIX</text>
+  <text x="71" y="185" fill="#F5F4F0" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="6">PROP FIRM</text>
+  <rect x="68" y="292" width="86" height="7" fill="#F15B35"/>
+  <text x="63" y="430" fill="#F5F4F0" font-family="Arial Black,Arial,sans-serif" font-size="89" font-weight="900" letter-spacing="-3">TRADING</text>
+  <text x="63" y="532" fill="#F5F4F0" font-family="Arial Black,Arial,sans-serif" font-size="89" font-weight="900" letter-spacing="-3">IS A</text>
+  <text x="63" y="634" fill="#FF6B45" font-family="Arial Black,Arial,sans-serif" font-size="89" font-weight="900" letter-spacing="-3">PROFESSION.</text>
+  <text x="70" y="723" fill="#F5F4F0" font-family="Arial,sans-serif" font-size="28" font-weight="700">A new way to prove your skill.</text>
+  <text x="70" y="771" fill="#D2D5D1" font-family="Arial,sans-serif" font-size="25">Clear rules. Serious ambition.</text>
+  <rect x="68" y="1057" width="446" height="104" fill="#F15B35"/>
+  <text x="102" y="1127" fill="#101214" font-family="Arial Black,Arial,sans-serif" font-size="35" font-weight="900" letter-spacing="3">COMING SOON</text>
+  <text x="70" y="1219" fill="#E9E9E5" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="3">MT5 DEMO EVALUATIONS</text>
+  <text x="712" y="1294" fill="#F5F4F0" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="3">VORNIX / 001</text>
+</svg>
