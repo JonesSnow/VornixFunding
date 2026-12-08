@@ -34,6 +34,8 @@ jobs:
         run: pnpm typecheck
       - name: Lint
         run: pnpm lint
+      - name: Install Chromium for component tests
+        run: pnpm exec playwright install --with-deps chromium
       - name: Run unit tests
         run: pnpm test
       - uses: actions/setup-python@v5
