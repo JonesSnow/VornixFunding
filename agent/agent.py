@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import errno
+import ipaddress
 import json
 import logging
 import math
@@ -47,24 +48,29 @@ logger = logging.getLogger("vornix-mt5-agent")
 def configuration() -> tuple[str, str, str, int, str]:
     api_url = os.environ.get("VORNIX_API_URL", DEFAULT_API).rstrip("/")
     parsed = urllib.parse.urlparse(api_url)
+    pinned_remote_host = os.environ.get("VORNIX_AGENT_REMOTE_HOST", "").strip().lower()
     try:
         port = parsed.port
     except ValueError:
-        port = None
-    if (
-        parsed.scheme != "http"
-        or parsed.hostname not in {"127.0.0.1", "localhost", "::1"}
-        or port is None
-        or not 1 <= port <= 65535
-        or parsed.path not in {"", "/"}
-        or parsed.username is not None
-        or parsed.password is not None
-        or parsed.query
-        or parsed.fragment
-    ):
-        raise RuntimeError("The local monitor accepts only the local VORNIX development URL.")
+        port = -1
+    local = parsed.scheme == "http" and parsed.hostname in {"127.0.0.1", "localhost", "::1"} and port is not None and 1 <= port <= 65535
+    try:
+        ipaddress.ip_address(parsed.hostname or "")
+        remote_dns_host = False
+    except ValueError:
+        remote_dns_host = bool(parsed.hostname and "." in parsed.hostname and not parsed.hostname.endswith((".local", ".localhost", ".internal")))
+    remote = (
+        parsed.scheme == "https" and bool(pinned_remote_host)
+        and parsed.hostname == pinned_remote_host
+        and remote_dns_host
+        and port in {None, 443}
+    )
+    if not (local or remote) or parsed.path not in {"", "/"} or parsed.username is not None or parsed.password is not None or parsed.query or parsed.fragment:
+        raise RuntimeError("The monitor accepts a loopback URL or a pinned HTTPS VORNIX host only.")
 
     key = os.environ.get("MONITORING_AGENT_API_KEY", "").strip()
+    if remote and not key:
+        raise RuntimeError("Remote monitoring requires an explicit monitoring key.")
     if not key:
         key_path = ROOT / ".local-vornix" / "monitoring-agent.key"
         if key_path.is_file():
@@ -114,6 +120,11 @@ class MonitoringRequestError(RuntimeError):
     """Only the allowlisted transport diagnostics are suitable for the operator console."""
 
 
+class _NoRemoteRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, response, code, message, headers, new_url):
+        return None
+
+
 def request_json(api_url: str, key: str, method: str, path: str, payload: dict | None = None):
     encoded = json.dumps(payload, separators=(",", ":")).encode("utf-8") if payload is not None else None
     request = urllib.request.Request(
@@ -129,7 +140,9 @@ def request_json(api_url: str, key: str, method: str, path: str, payload: dict |
     diagnostic = "connection or response unavailable"
     for attempt in range(MAX_REQUEST_ATTEMPTS):
         try:
-            with urllib.request.urlopen(request, timeout=API_REQUEST_TIMEOUT_SECONDS) as response:
+            # A cloud redirect must never forward the monitoring bearer key to another host.
+            open_request = urllib.request.build_opener(_NoRemoteRedirect()).open if api_url.startswith("https://") else urllib.request.urlopen
+            with open_request(request, timeout=API_REQUEST_TIMEOUT_SECONDS) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as error:
             diagnostic = f"HTTP {error.code}"

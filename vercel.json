@@ -1,5 +1,44 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "buildCommand": "pnpm vercel-build",
+  "devCommand": "pnpm dev --port 3000",
+  "installCommand": "pnpm install",
   "framework": "nextjs",
-  "buildCommand": "pnpm run vercel-build"
+  "regions": ["iad1"],
+  "env": {
+    "DATABASE_URL": "@vornix-database-url",
+    "DATABASE_URL_UNPOOLED": "@vornix-database-url-unpooled",
+    "NEXTAUTH_SECRET": "@vornix-nextauth-secret",
+    "NEXTAUTH_URL": "@vornix-nextauth-url",
+    "NODE_ENV": "production",
+    "SMTP_HOST": "@vornix-smtp-host",
+    "SMTP_PORT": "@vornix-smtp-port",
+    "SMTP_SECURE": "@vornix-smtp-secure",
+    "SMTP_USER": "@vornix-smtp-user",
+    "SMTP_APP_PASSWORD": "@vornix-smtp-app-password",
+    "EMAIL_FROM": "@vornix-email-from",
+    "EMAIL_OTP_SECRET": "@vornix-email-otp-secret",
+    "CREDENTIAL_ENCRYPTION_KEY": "@vornix-credential-encryption-key",
+    "MONITORING_AGENT_API_KEY": "@vornix-monitoring-agent-api-key",
+    "DIRECT_WALLET_ADDRESS": "@vornix-direct-wallet-address",
+    "TELEGRAM_BOT_TOKEN": "@vornix-telegram-bot-token",
+    "VORNIX_DATABASE_MODE": "@vornix-database-mode",
+    "NEON_BRANCH": "@vornix-neon-branch",
+    "NOWPAYMENTS_MODE": "@vornix-nowpayments-mode",
+    "NOWPAYMENTS_API_KEY": "@vornix-nowpayments-api-key",
+    "NOWPAYMENTS_WEBHOOK_SECRET": "@vornix-nowpayments-webhook-secret",
+    "NEXT_PUBLIC_APP_URL": "@vornix-next-public-app-url"
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "X-XSS-Protection", "value": "1; mode=block" }
+      ]
+    }
+  ],
+  "redirects": []
 }

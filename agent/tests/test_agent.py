@@ -185,8 +185,48 @@ class ConfigurationTests(unittest.TestCase):
             "MONITORING_AGENT_API_KEY": "x" * 40,
             "METATRADER5_TERMINAL": "terminal64.exe",
         }), patch.object(agent.Path, "is_file", return_value=True):
-            with self.assertRaisesRegex(RuntimeError, "local VORNIX development URL"):
+            with self.assertRaisesRegex(RuntimeError, "pinned HTTPS VORNIX host"):
                 agent.configuration()
+
+    def test_accepts_only_the_exact_pinned_https_host_with_explicit_key(self):
+        environment = {
+            "VORNIX_API_URL": "https://vornix.example.org",
+            "VORNIX_AGENT_REMOTE_HOST": "vornix.example.org",
+            "MONITORING_AGENT_API_KEY": "r" * 40,
+            "METATRADER5_TERMINAL": "terminal64.exe",
+        }
+        with patch.dict(agent.os.environ, environment, clear=True), patch.object(agent.Path, "is_file", return_value=True):
+            api_url, key, _terminal_path, _poll_seconds, _agent_id = agent.configuration()
+        self.assertEqual(api_url, "https://vornix.example.org")
+        self.assertEqual(key, "r" * 40)
+
+        for bad_url in (
+            "http://vornix.example.org:80",
+            "https://vornix.example.org.evil.test",
+            "https://vornix.example.org:444",
+            "https://vornix.example.org:invalid",
+            "https://vornix.example.org/path",
+            "https://user@vornix.example.org",
+            "https://127.0.0.2",
+        ):
+            with self.subTest(url=bad_url), patch.dict(agent.os.environ, {**environment, "VORNIX_API_URL": bad_url}, clear=True), patch.object(agent.Path, "is_file", return_value=True):
+                with self.assertRaisesRegex(RuntimeError, "pinned HTTPS VORNIX host"):
+                    agent.configuration()
+
+        with patch.dict(agent.os.environ, {**environment, "MONITORING_AGENT_API_KEY": ""}, clear=True), patch.object(agent.Path, "is_file", return_value=True):
+            with self.assertRaisesRegex(RuntimeError, "explicit monitoring key"):
+                agent.configuration()
+
+    def test_remote_monitoring_does_not_follow_redirects_with_bearer_key(self):
+        with patch.object(agent.urllib.request, "build_opener") as build_opener:
+            build_opener.return_value.open.return_value = JsonResponse()
+            response = agent.request_json("https://vornix.example.org", "r" * 40, "GET", "/api/monitoring/agent/queue")
+
+        self.assertEqual(response, {"accepted": True})
+        handler = build_opener.call_args.args[0]
+        self.assertIsNone(handler.redirect_request(None, None, 302, "redirect", {}, "https://evil.test/"))
+        request = build_opener.return_value.open.call_args.args[0]
+        self.assertEqual(request.get_header("Authorization"), "Bearer " + "r" * 40)
 
 
 class HeartbeatPayloadTests(unittest.TestCase):
