@@ -55,36 +55,27 @@ A truly free, lifetime `.com`/`.net`/`.org` domain with no credit card does not 
 
 ---
 
-## Vercel environment variables to configure
+## Vercel environment variables
 
-These go in your Vercel project settings → Environment Variables. Values come from your `.env.local` — **never paste them in chat.**
+The obsolete top-level env mapping has been removed from vercel.json. Vercel values belong in **Project Settings → Environment Variables**; do not use legacy @secret references or variable substitutions in vercel.json.
 
-| Variable | Source | Notes |
-|---|---|---|
-| `DATABASE_URL` | `.env.local` | Neon pooled URL (already set) |
-| `DATABASE_URL_UNPOOLED` | `.env.local` | Neon direct URL for migrations |
-| `NEXTAUTH_SECRET` | `.env.local` | Already rotated |
-| `NEXTAUTH_URL` | `.env.local` | Set to your Vercel domain (e.g. `https://yourname.vercel.app`) |
-| `SMTP_HOST` | `.env.local` | `smtp.gmail.com` |
-| `SMTP_PORT` | `.env.local` | `465` |
-| `SMTP_SECURE` | `.env.local` | `true` |
-| `SMTP_USER` | `.env.local` | `vornixfunding@gmail.com` |
-| `SMTP_APP_PASSWORD` | `.env.local` | Gmail App Password — keep secret |
-| `EMAIL_FROM` | `.env.local` | `vornixfunding@gmail.com` |
-| `EMAIL_OTP_SECRET` | `.env.local` | Already set |
-| `CREDENTIAL_ENCRYPTION_KEY` | `.local-vornix/credential-encryption.key` | Local file, not in `.env.local` |
-| `MONITORING_AGENT_API_KEY` | `.local-vornix/monitoring-agent.key` | Local file, not in `.env.local` |
-| `DIRECT_WALLET_ADDRESS` | `.env.local` | Already set |
-| `TELEGRAM_BOT_TOKEN` | `.env.local` | Already set |
-| `VORNIX_DATABASE_MODE` | `.env.local` | `neon` |
-| `NEON_BRANCH` | `.env.local` | `development` |
-| `NOWPAYMENTS_MODE` | `.env.local` | `sandbox` (keep sandbox until live is approved) |
-| `NOWPAYMENTS_API_KEY` | `.env.local` | Blank — add sandbox key when you test provider checkout |
-| `NOWPAYMENTS_WEBHOOK_SECRET` | `.env.local` | Blank — add when live callbacks are needed |
-| `NEXT_PUBLIC_APP_URL` | `.env.local` | Your public URL (currently blank — set to Vercel domain) |
+**Do not copy the current local environment into Vercel Production.** The local .env, .env.local, and .env.vercel files point to the Neon **development** branch, and their auth URL is localhost. They are for local development only.
 
----
+Before enabling a Production deployment, configure and verify a separate production setup:
 
+| Variable | Production requirement |
+|---|---|
+| DATABASE_URL | TLS connection to the approved production database branch; use the pooled endpoint for app queries. |
+| NEXTAUTH_SECRET | Dedicated strong secret for the deployed app. Keep it private. |
+| NEXTAUTH_URL | The app's real public HTTPS origin. |
+| NEXT_PUBLIC_APP_URL | The same approved public HTTPS origin; needed by public links and branded email URLs. |
+| SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_APP_PASSWORD, EMAIL_FROM | A verified sender configuration. Keep the app password private. |
+| EMAIL_OTP_SECRET | Optional separate OTP signing secret; if omitted, the app uses NEXTAUTH_SECRET. |
+| DIRECT_WALLET_ADDRESS | Approved public receiving address, only if direct-wallet checkout is enabled. |
+| CREDENTIAL_ENCRYPTION_KEY | The exact key matching encrypted account credentials. Replacing it with a new random value can make existing credentials unreadable. |
+| MONITORING_AGENT_API_KEY | Configure only with a reviewed, authenticated monitoring-agent deployment. A Vercel serverless app does not keep a local Windows MT5 monitor running. |
+
+Do not carry NEON_BRANCH=development or development database URLs into Production. Do not run production migrations until the production branch, backup, current schema, and migration plan have been verified. Email delivery, payment callbacks, and MT5 monitoring also need their own production architecture checks; adding environment values alone does not make those services operational.
 ## Pre-launch checklist (what's ready vs. what's pending)
 
 **Already verified / ready:**
