@@ -370,6 +370,74 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  if (body.action === 'delete') {
+    if (typeof body.accountId !== 'string' || !body.accountId.trim() || body.confirmed !== true) {
+      return jsonError('Confirm the account before deleting it', 400);
+    }
+    const id = body.accountId.trim();
+    try {
+      const result = await prisma.$transaction(async (tx) => {
+        const account = await tx.mT5Account.findUnique({
+          where: { id },
+          select: {
+            id: true, accountId: true, login: true, server: true, status: true, customerId: true,
+            evaluations: { select: { id: true } },
+            reservedOrder: { select: { id: true } },
+            allocations: { select: { id: true } },
+            credentialHistory: { select: { id: true } },
+            monitoringRecords: { select: { id: true } },
+            accountSnapshots: { select: { id: true } },
+            positions: { select: { id: true } },
+            deals: { select: { id: true } },
+          },
+        });
+        if (!account) throw new Error('ACCOUNT_NOT_FOUND');
+        if (account.customerId) throw new Error('ACCOUNT_ASSIGNED');
+        if ([AccountStatus.ASSIGNED, AccountStatus.RESERVED].includes(account.status as AccountStatus)) {
+          throw new Error('ACCOUNT_ASSIGNED_OR_RESERVED');
+        }
+        if (account.evaluations.length > 0) throw new Error('ACCOUNT_HAS_EVALUATIONS');
+        if (account.reservedOrder) throw new Error('ACCOUNT_HAS_RESERVED_ORDER');
+        if (account.allocations.length > 0) throw new Error('ACCOUNT_HAS_ALLOCATIONS');
+        if (account.credentialHistory.length > 0) throw new Error('ACCOUNT_HAS_CREDENTIAL_HISTORY');
+        if (account.monitoringRecords.length > 0) throw new Error('ACCOUNT_HAS_MONITORING_RECORDS');
+        if (account.accountSnapshots.length > 0) throw new Error('ACCOUNT_HAS_SNAPSHOTS');
+        if (account.positions.length > 0) throw new Error('ACCOUNT_HAS_POSITIONS');
+        if (account.deals.length > 0) throw new Error('ACCOUNT_HAS_DEALS');
+        await tx.mT5Account.delete({ where: { id } });
+        await tx.auditLog.create({
+          data: {
+            userId: auth.userId,
+            actorType: 'ADMIN',
+            action: 'DELETE_MT5_ACCOUNT',
+            resource: 'MT5Account',
+            resourceId: id,
+            details: { accountId: account.accountId, login: account.login, server: account.server },
+          },
+        });
+        return { accountId: account.accountId, login: account.login, server: account.server };
+      }, { isolationLevel: 'Serializable' });
+      return NextResponse.json({ deleted: true, account: result });
+    } catch (error) {
+      const code = error instanceof Error ? error.message : '';
+      if (code === 'ACCOUNT_NOT_FOUND') return jsonError('Account not found', 404);
+      if (code === 'ACCOUNT_ASSIGNED') return jsonError('This account belongs to a trader. Use Retire or review the evaluation first.', 409);
+      if (code === 'ACCOUNT_ASSIGNED_OR_RESERVED') return jsonError('This account is assigned or reserved and cannot be deleted.', 409);
+      if (code === 'ACCOUNT_HAS_EVALUATIONS') return jsonError('This account has linked evaluations. Review them before removal.', 409);
+      if (code === 'ACCOUNT_HAS_RESERVED_ORDER') return jsonError('This account has a reserved order. Clear it before removal.', 409);
+      if (code === 'ACCOUNT_HAS_ALLOCATIONS') return jsonError('This account has evaluation allocations. Review them before removal.', 409);
+      if (code === 'ACCOUNT_HAS_CREDENTIAL_HISTORY') return jsonError('This account has saved credential history. Review before removal.', 409);
+      if (code === 'ACCOUNT_HAS_MONITORING_RECORDS') return jsonError('This account has monitoring records. Review before removal.', 409);
+      if (code === 'ACCOUNT_HAS_SNAPSHOTS') return jsonError('This account has monitoring snapshots. Review before removal.', 409);
+      if (code === 'ACCOUNT_HAS_POSITIONS') return jsonError('This account has MT5 positions. Review before removal.', 409);
+      if (code === 'ACCOUNT_HAS_DEALS') return jsonError('This account has MT5 deals. Review before removal.', 409);
+      if (error && typeof error === 'object' && 'code' in error && error.code === 'P2025') {
+        return jsonError('Account not found or was already deleted', 404);
+      }
+      return jsonError('Could not delete this account', 500);
+    }
+  }
+
   if (body.action !== 'create') return jsonError('Unknown inventory action', 400);
 
   if (body.accountId !== undefined && typeof body.accountId !== 'string') {

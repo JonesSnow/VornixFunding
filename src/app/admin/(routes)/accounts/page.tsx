@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Database, Eye, Loader2, Pencil, Plus, RefreshCw, Search, ShieldCheck } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Database, Eye, Loader2, Pencil, Plus, RefreshCw, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { AccountSize, AccountSizeLabel, AccountSizeValue, AccountStatus, MonitoringStatus, ProductCategory } from '@/types';
 import { selectVisibleAccounts } from '@/lib/accounts/inventory-view';
 import { getRulebookCatalogue } from '@/lib/products/rulebook';
@@ -102,7 +102,11 @@ export default function AdminAccountsPage() {
   const [editDraft, setEditDraft] = useState({ broker: '', server: '', category: '' as ProductCategory | '', size: '' as AccountSize | '', currency: '', leverage: '', password: '' });
   const [editError, setEditError] = useState('');
   const [editSaving, setEditSaving] = useState(false);
-  const editDialogRef = useRef<HTMLDialogElement>(null);
+  const [deletingId, setDeletingId] = useState('');
+const [deleteTarget, setDeleteTarget] = useState<AccountRecord | null>(null);
+const [deleteError, setDeleteError] = useState('');
+const deleteDialogRef = useRef<HTMLDialogElement>(null);
+const editDialogRef = useRef<HTMLDialogElement>(null);
   const [credentialAccount, setCredentialAccount] = useState<AccountRecord | null>(null);
   const [credentialValues, setCredentialValues] = useState<RevealedCredentials | null>(null);
   const [credentialLoading, setCredentialLoading] = useState(false);
@@ -302,6 +306,36 @@ export default function AdminAccountsPage() {
     }
   }
 
+  async function deleteAccount(account: AccountRecord) {
+    setDeleteTarget(account);
+    setDeleteError('');
+  }
+
+  async function confirmDeleteAccount() {
+    const account = deleteTarget;
+    if (!account) return;
+    setDeletingId(account.id);
+    setDeleteError('');
+    setNotice('');
+    try {
+      const response = await fetch('/api/admin/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'delete', accountId: account.id, confirmed: true }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not delete this account');
+      setNotice(`${account.accountId ?? account.login} was deleted permanently.`);
+      setDeleteTarget(null);
+      deleteDialogRef.current?.close();
+      await loadAccounts();
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Could not delete this account');
+    } finally {
+      setDeletingId('');
+    }
+  }
+
   async function closeDeletedOwnerEvaluations(account: AccountRecord) {
     if (!window.confirm(`Close the deleted customer's unfinished evaluation for ${account.login}? Its trading history stays recorded. The account will need its balance and login checked before reuse.`)) return;
     setWorkingId(account.id);
@@ -472,6 +506,7 @@ export default function AdminAccountsPage() {
                         {account.customerId && !account.inventoryBlockedByEvaluation && [AccountStatus.SUSPENDED, AccountStatus.UNHEALTHY].includes(account.status) && <Button type="button" size="sm" variant="outline" disabled={workingId === account.id} onClick={() => void releaseAccount(account)}>Reassign &amp; verify</Button>}
                         {account.status === AccountStatus.SUSPENDED && !account.customerId && !account.inventoryBlockedByEvaluation && <Button type="button" size="sm" variant="outline" disabled={workingId === account.id} onClick={() => void updateStatus(account, AccountStatus.PENDING_VERIFICATION)}>Request re-verification</Button>}
                         {!account.customerId && !account.inventoryBlockedByEvaluation && ![AccountStatus.RETIRED, AccountStatus.ASSIGNED, AccountStatus.SUSPENDED].includes(account.status) && <Button type="button" size="sm" variant="ghost" disabled={workingId === account.id} onClick={() => void updateStatus(account, AccountStatus.RETIRED)}>Retire</Button>}
+                        {!account.customerId && !account.inventoryBlockedByEvaluation && [AccountStatus.PENDING_VERIFICATION, AccountStatus.AVAILABLE, AccountStatus.UNHEALTHY, AccountStatus.SUSPENDED].includes(account.status) && ![AccountStatus.ASSIGNED, AccountStatus.RESERVED].includes(account.status) && <Button type="button" size="sm" variant="outline" disabled={workingId === account.id || deletingId === account.id} onClick={() => void deleteAccount(account)} className="text-vornix-error">{workingId === account.id || deletingId === account.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />} Delete account</Button>}
                       </div>
                     </td>
                   </tr>
@@ -499,6 +534,25 @@ export default function AdminAccountsPage() {
             ) : <div className="mt-6"><Button type="button" onClick={() => void revealCredentialHistory(credentialAccount)} disabled={credentialLoading}>{credentialLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}{credentialLoading ? 'Loading…' : 'Show saved passwords'}</Button></div>}
             <div className="mt-7 flex justify-end border-t border-vornix-border pt-5"><Button type="button" variant="outline" onClick={() => credentialDialogRef.current?.close()}>Close</Button></div>
           </div>
+        </dialog>
+      )}
+
+      {deleteTarget && (
+        <dialog ref={deleteDialogRef} aria-labelledby="delete-account-title" onClose={() => { deleteDialogRef.current?.close(); setDeleteTarget(null); setDeleteError(''); }} className="m-auto max-h-[90vh] w-[min(36rem,calc(100vw-2rem))] border border-vornix-border bg-vornix-surface p-0 text-vornix-text shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] backdrop:bg-[#0A0E1A]/60">
+          <form onSubmit={(event) => { event.preventDefault(); void confirmDeleteAccount(); }} className="max-h-[90vh] overflow-y-auto p-8 sm:p-10">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-vornix-error">Irreversible inventory action</p>
+            <h2 id="delete-account-title" className="mt-3 font-display text-3xl font-medium">Delete MT5 account permanently</h2>
+            <p className="mt-3 text-sm leading-7 text-vornix-text-secondary">{deleteTarget.accountId ?? deleteTarget.login} · {deleteTarget.broker} · {deleteTarget.server}</p>
+            <div className="mt-6 rounded-lg border border-vornix-error/30 bg-vornix-error/10 p-5 text-sm text-vornix-error">
+              <p className="font-semibold">This permanently removes the inventory record and its MT5 identifiers. This cannot be undone.</p>
+              <p className="mt-2 text-xs leading-5 text-vornix-text-secondary">Only delete an account that has never been assigned, has no open evaluations, and no monitoring or trading history. For a linked account, use Retire instead.</p>
+            </div>
+            {deleteError && <p role="alert" className="mt-5 rounded-lg border border-vornix-error/30 bg-vornix-error/10 p-4 text-sm text-vornix-error">{deleteError}</p>}
+            <div className="mt-8 flex flex-wrap justify-end gap-3 border-t border-vornix-border pt-6">
+              <Button type="button" variant="outline" onClick={() => { deleteDialogRef.current?.close(); setDeleteTarget(null); setDeleteError(''); }} disabled={deletingId === deleteTarget?.id} className="min-h-11 px-5">Cancel</Button>
+              <Button type="submit" disabled={deletingId === deleteTarget?.id} className="min-h-12 px-6 text-vornix-error">{deletingId === deleteTarget?.id ? 'Deleting…' : 'Delete permanently'}</Button>
+            </div>
+          </form>
         </dialog>
       )}
 
