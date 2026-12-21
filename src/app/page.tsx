@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { BackgroundCanvas } from '@/components/layout/BackgroundCanvas';
@@ -10,6 +11,31 @@ import { entryFee, ProgramRow } from '@/components/products/ProgramFees';
 import { getProducts } from '@/lib/products/management';
 import { getActiveAnnouncements } from '@/lib/announcements/active';
 import { getPublicPromotions, getPublicReferralProgramme } from '@/lib/promotions/public';
+
+export const metadata: Metadata = {
+  title: { absolute: 'VORNIX Funding | Prop Firm Trading Evaluations' },
+  description: 'Explore VORNIX Funding prop firm trading evaluations. Compare account sizes, programme fees, stage targets and risk rules before you start.',
+  alternates: { canonical: '/' },
+};
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      name: 'VORNIX Funding',
+      alternateName: 'VORNIX',
+      url: 'https://www.vornixfunding.bond/',
+      logo: 'https://www.vornixfunding.bond/brand/vornix-logo.svg',
+    },
+    {
+      '@type': 'WebSite',
+      name: 'VORNIX Funding',
+      url: 'https://www.vornixfunding.bond/',
+      inLanguage: 'en',
+    },
+  ],
+};
 
 export const dynamic = 'force-dynamic';
 
@@ -30,6 +56,7 @@ export default async function HomePage() {
 
   return (
     <div className="vx-home">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }} />
       <OpeningSequence />
       <PublicShell>
         <section className="home-hero" aria-labelledby="home-title">

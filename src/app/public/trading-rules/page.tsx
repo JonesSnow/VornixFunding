@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
@@ -6,6 +7,12 @@ import { buildCatalogueFramework } from '@/lib/products/public-framework';
 import { isMockModeEnabled } from '@/lib/prisma';
 import { ProductCategory } from '@/types';
 import { PageHeader } from '@/components/design/editorial';
+
+export const metadata: Metadata = {
+  title: 'Prop Trading Rules and Risk Limits',
+  description: 'Read VORNIX Funding trading rules, including profit targets, daily and overall loss limits, trading conduct and qualifying days.',
+  alternates: { canonical: '/public/trading-rules' },
+};
 
 export const dynamic = 'force-dynamic';
 

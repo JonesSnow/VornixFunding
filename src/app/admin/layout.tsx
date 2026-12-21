@@ -12,6 +12,7 @@ import { SignOutButton } from '@/components/auth/SignOutButton';
 export const metadata: Metadata = {
   title: 'VORNIX · Operations',
   description: 'VORNIX platform administration and operations',
+  robots: { index: false, follow: false },
 };
 
 const navSections = [

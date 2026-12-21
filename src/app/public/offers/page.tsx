@@ -7,8 +7,9 @@ import { getPublicReferralProgramme } from '@/lib/promotions/public';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-  title: 'Referral Program',
-  description: 'Invite traders to VORNIX, track verified signups and learn how community milestones work.',
+  title: 'Referral Programme',
+  description: 'Learn how VORNIX Funding referrals work, track verified signups and review community reward requirements.',
+  alternates: { canonical: '/public/offers' },
 };
 
 export default async function ReferralProgramPage() {

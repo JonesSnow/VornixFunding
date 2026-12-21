@@ -1,7 +1,14 @@
+import type { Metadata } from 'next';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Container } from '@/components/layout/Container';
 import { PublicShell } from '@/components/layout/PublicShell';
 import { PageHeader } from '@/components/design/editorial';
+
+export const metadata: Metadata = {
+  title: 'FAQs: Programmes, Fees and Rules',
+  description: 'Answers about VORNIX Funding account sizes, fees, trading rules, registration, account delivery, payments and evaluation progress.',
+  alternates: { canonical: '/faq' },
+};
 
 const questions = [
   { question: 'How do I purchase a programme?', answer: 'Create and verify your profile, select a published programme and account size, then choose Buy this account. Checkout lists only supported payment tokens and networks, then shows the exact amount and receiving address for your choice. After confirmation, a matching trading account is assigned or prepared for your order.' },

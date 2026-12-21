@@ -1,8 +1,15 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { PublicShell } from '@/components/layout/PublicShell';
 import { PageHeader, Eyebrow } from '@/components/design/editorial';
+
+export const metadata: Metadata = {
+  title: 'Contact Support',
+  description: 'Contact VORNIX Funding for help with account access, orders, payment status or trading evaluation questions.',
+  alternates: { canonical: '/contact' },
+};
 
 export default function ContactPage() {
   return (

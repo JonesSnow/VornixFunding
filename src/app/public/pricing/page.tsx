@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
@@ -5,6 +6,12 @@ import { PageHeader } from '@/components/design/editorial';
 import { ProgramRow } from '@/components/products/ProgramFees';
 import { getProducts } from '@/lib/products/management';
 import { buildCatalogueFramework } from '@/lib/products/public-framework';
+
+export const metadata: Metadata = {
+  title: 'Prop Firm Challenge Fees and Prices',
+  description: 'Review VORNIX Funding evaluation account fees, sizes, stages and discount eligibility before checkout.',
+  alternates: { canonical: '/public/pricing' },
+};
 
 export const dynamic = 'force-dynamic';
 

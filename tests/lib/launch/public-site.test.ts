@@ -19,6 +19,8 @@ describe('public launch indexing', () => {
     vi.stubEnv('VORNIX_PUBLIC_LAUNCH', 'true');
     vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://vornix.example');
     expect(sitemap().map((page) => page.url)).toContain('https://vornix.example/public/products');
+    expect(sitemap().map((page) => page.url)).toContain('https://vornix.example/public/risk');
+    expect(sitemap().map((page) => page.url)).toContain('https://vornix.example/public/refund');
     expect(sitemap().some((page) => page.url.includes('/customer/'))).toBe(false);
     expect(robots().sitemap).toBe('https://vornix.example/sitemap.xml');
   });

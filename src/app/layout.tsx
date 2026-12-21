@@ -19,11 +19,11 @@ function publicBaseUrl(): URL {
 
 export const metadata: Metadata = {
   metadataBase: publicBaseUrl(),
-  title: { default: 'VORNIX | Trading evaluations', template: '%s | VORNIX' },
-  description: 'Develop your trading skill with VORNIX. Compare account sizes, programme fees and published trading rules.',
+  title: { default: 'VORNIX Funding | Prop Firm Trading Evaluations', template: '%s | VORNIX Funding' },
+  description: 'Explore VORNIX Funding prop firm trading evaluations. Compare account sizes, programme fees, stage targets and risk rules before you start.',
   manifest: '/manifest.webmanifest',
-  openGraph: { title: 'VORNIX | Make trading your profession', description: 'Explore trading evaluations built around skill, discipline and consistency.', images: [{ url: '/brand/vornix-share.png', width: 1200, height: 630, alt: 'VORNIX trading evaluations' }] },
-  twitter: { card: 'summary_large_image', images: ['/brand/vornix-share.png'] },
+  openGraph: { type: 'website', siteName: 'VORNIX Funding', title: 'VORNIX Funding | Prop Firm Trading Evaluations', description: 'Compare trading evaluation account sizes, fees, stage targets and published risk rules.', images: [{ url: '/brand/vornix-share.png', width: 1200, height: 630, alt: 'VORNIX Funding trading evaluations' }] },
+  twitter: { card: 'summary_large_image', title: 'VORNIX Funding | Prop Firm Trading Evaluations', description: 'Compare trading evaluation account sizes, fees, stage targets and published risk rules.', images: ['/brand/vornix-share.png'] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

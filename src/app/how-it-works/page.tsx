@@ -1,7 +1,14 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { PublicShell } from '@/components/layout/PublicShell';
+
+export const metadata: Metadata = {
+  title: 'How Prop Firm Evaluations Work',
+  description: 'Learn how VORNIX Funding evaluations work: compare programmes, place an order, receive account access and follow your trading progress.',
+  alternates: { canonical: '/how-it-works' },
+};
 
 const purchaseIncludes = [
   { title: 'A defined trading path', detail: 'Your programme, account size, fee, stage targets and loss limits are shown before checkout. Those terms stay with your order.' },

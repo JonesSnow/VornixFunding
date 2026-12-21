@@ -1,7 +1,14 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { PageHeader } from '@/components/design/editorial';
+
+export const metadata: Metadata = {
+  title: 'Legal and Programme Notices',
+  description: 'Read VORNIX Funding programme notices, privacy information, terms and published trading rules.',
+  alternates: { canonical: '/public/legal' },
+};
 
 const documents = [
   { href: '/terms', label: 'Terms notice', description: 'Current programme and enrollment status.' },

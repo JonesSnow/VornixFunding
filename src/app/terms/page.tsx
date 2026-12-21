@@ -1,8 +1,15 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { PublicShell } from '@/components/layout/PublicShell';
 import { PageHeader, Eyebrow } from '@/components/design/editorial';
+
+export const metadata: Metadata = {
+  title: 'Programme Terms and Service Details',
+  description: 'Review current VORNIX Funding programme, payment, account assignment and evaluation service details.',
+  alternates: { canonical: '/terms' },
+};
 
 const limits = [
   'Published programmes use direct-wallet checkout in the supported USDC and USDT token/network combinations shown at checkout. A paid order waits for preparation if no matching verified trading account is ready.',

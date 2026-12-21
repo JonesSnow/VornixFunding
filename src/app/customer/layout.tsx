@@ -12,6 +12,7 @@ import { SignOutButton } from '@/components/auth/SignOutButton';
 export const metadata: Metadata = {
   title: 'VORNIX · Trader workspace',
   description: 'Your VORNIX evaluation workspace',
+  robots: { index: false, follow: false },
 };
 
 const items = [

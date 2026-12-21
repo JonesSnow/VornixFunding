@@ -1,7 +1,14 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { PageHeader, Eyebrow } from '@/components/design/editorial';
+
+export const metadata: Metadata = {
+  title: 'Refund Policy and Payment Support',
+  description: 'Review VORNIX Funding’s fee policy and find out how to contact Support about payment or account delivery errors.',
+  alternates: { canonical: '/public/refund' },
+};
 
 export default function RefundPage() {
   return (

@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import { ShieldAlert, Gauge, Lock } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { PageHeader, Eyebrow } from '@/components/design/editorial';
+
+export const metadata: Metadata = {
+  title: 'Trading Risk and Programme Information',
+  description: 'Understand the risks, simulated trading environment and programme limits before joining a VORNIX Funding evaluation.',
+  alternates: { canonical: '/public/risk' },
+};
 
 export default function RiskPage() {
   const risks = [

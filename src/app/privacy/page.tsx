@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import { Container } from '@/components/layout/Container';
 import { PublicShell } from '@/components/layout/PublicShell';
 import { PageHeader, Eyebrow } from '@/components/design/editorial';
+
+export const metadata: Metadata = {
+  title: 'Privacy Information',
+  description: 'Learn how VORNIX Funding handles account, purchase, support and trading records.',
+  alternates: { canonical: '/privacy' },
+};
 
 const dataItems = [
   ['Account records', 'Name, email address and a password hash for registered accounts.'],

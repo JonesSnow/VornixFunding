@@ -1,7 +1,14 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/layout/Container';
 import { PublicShell } from '@/components/layout/PublicShell';
+
+export const metadata: Metadata = {
+  title: 'About the Firm',
+  description: 'Learn about VORNIX Funding, a trading evaluation firm built around skill, discipline, transparent rules and consistent performance.',
+  alternates: { canonical: '/about' },
+};
 
 export default function AboutPage() {
   return (

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Container } from '@/components/layout/Container';
 import { ProgramExplorer } from '@/components/products/ProgramExplorer';
 import { getProducts } from '@/lib/products/management';
@@ -6,6 +7,12 @@ import { buildCatalogueFramework } from '@/lib/products/public-framework';
 import { authOptions } from '@/lib/auth';
 import { getServerSession } from 'next-auth';
 import { getDirectWalletAddress } from '@/lib/payments/wallet-chain';
+
+export const metadata: Metadata = {
+  title: 'Prop Firm Programmes and Account Sizes',
+  description: 'Compare VORNIX Funding prop firm programmes by account size, entry fee, evaluation stages and trading rules.',
+  alternates: { canonical: '/public/products' },
+};
 
 export const dynamic = 'force-dynamic';
 
